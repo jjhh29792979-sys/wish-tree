@@ -477,15 +477,25 @@ controls.enablePan = false; controls.enableDamping = true; controls.dampingFacto
 controls.minDistance = 7; controls.maxDistance = 20; controls.minPolarAngle = 0.9; controls.maxPolarAngle = 1.56;
 controls.rotateSpeed = 0.55; controls.dampingFactor = 0.045;   // 손을 떼도 관성으로 부드럽게 미끄러짐
 controls.zoomSpeed = 0.4;   // 두 손가락 확대(태블릿)도 천천히
-// 마우스 휠 확대: 한 번에 조금씩, 목표 거리까지 부드럽게 따라감
-const WZ = { target: null };
+controls.zoomToCursor = true;
+// 마우스 휠 확대: 마우스가 가리키는 곳을 향해, 한 번에 조금씩, 부드럽게
+const WZ = { target: null, anchor: null };
+const wzRay = new THREE.Raycaster(), wzNdc = new THREE.Vector2(), wzPlane = new THREE.Plane(), wzDir = new THREE.Vector3();
 container.addEventListener('wheel', e => {
   e.preventDefault(); e.stopPropagation();   // OrbitControls의 '툭' 끊기는 확대 대신
   if (FLY.active || zoomed) return;
   const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+  // 마우스 아래 지점 = 트리 중심을 지나 화면과 나란한 면 위의 점
+  const rect = renderer.domElement.getBoundingClientRect();
+  wzNdc.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+  wzRay.setFromCamera(wzNdc, camera);
+  wzPlane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(wzDir), controls.target);
+  const hit = new THREE.Vector3();
+  WZ.anchor = wzRay.ray.intersectPlane(wzPlane, hit) ? hit : null;
   const cur = WZ.target ?? camera.position.distanceTo(controls.target);
   WZ.target = THREE.MathUtils.clamp(cur * Math.exp(THREE.MathUtils.clamp(dy, -120, 120) * 0.0009), controls.minDistance, controls.maxDistance);
 }, { passive: false, capture: true });
+const HOME_T = new THREE.Vector3();
 function fitCamera() {
   const a = window.innerWidth / window.innerHeight;
   const dist = a < 0.8 ? 20 : a < 1.2 ? 16 : 13.8;
@@ -494,6 +504,7 @@ function fitCamera() {
   // 위아래 각도는 고정, 좌우(360°)로만 돌 수 있게
   const pol = Math.acos((camera.position.y - controls.target.y) / camera.position.distanceTo(controls.target));
   controls.minPolarAngle = controls.maxPolarAngle = pol;
+  HOME_T.copy(controls.target);   // 휠로 멀어질 때 돌아갈 중심
   controls.update();
 }
 fitCamera();
@@ -1815,6 +1826,15 @@ function animate() {
   } else if (!zoomed) {
     if (WZ.target !== null) {   // 휠 확대: 남은 거리의 10%씩 → 부드럽게 멈춤
       const off = camera.position.clone().sub(controls.target), d = off.length(), nd = d + (WZ.target - d) * 0.1;
+      if (nd < d && WZ.anchor) {   // 가까이: 마우스가 가리키는 점은 제자리에 둔 채 그쪽으로 다가감
+        controls.target.sub(WZ.anchor).multiplyScalar(nd / d).add(WZ.anchor);
+      } else if (nd > d) {          // 멀리: 가장 멀어질 때 트리 중심으로 돌아오도록
+        controls.target.lerp(HOME_T, Math.min(1, (nd - d) / Math.max(0.001, controls.maxDistance - d)));
+      }
+      // 트리에서 너무 벗어나지 않게
+      controls.target.x = THREE.MathUtils.clamp(controls.target.x, -3.5, 3.5);
+      controls.target.z = THREE.MathUtils.clamp(controls.target.z, -3.5, 3.5);
+      controls.target.y = THREE.MathUtils.clamp(controls.target.y, 0.6, 7.4);
       camera.position.copy(controls.target).add(off.setLength(nd));
       if (Math.abs(WZ.target - nd) < 0.005) WZ.target = null;
     }
