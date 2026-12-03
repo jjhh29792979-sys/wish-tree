@@ -285,7 +285,7 @@
   #detail { z-index: 20; }
   .lightbox { position: fixed; inset: 0; z-index: 30; background: rgba(5,3,2,.95); display: none; align-items: center; justify-content: center; }
   .lb-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; touch-action: none; padding: 60px 70px 80px; }
-  .lb-stage img { max-width: 100%; max-height: 100%; transform-origin: center center; user-select: none; transition: transform .05s linear; }
+  .lb-stage img { max-width: 100%; max-height: 100%; transform-origin: center center; user-select: none; will-change: transform; }
   .lb-tools { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; background: rgba(20,14,10,.7); padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(233,201,143,.3); }
   .lb-tools .icon-btn { width: 40px; height: 40px; font-size: 20px; }
   #lbPct { min-width: 52px; text-align: center; font-size: 14px; color: #e9c98f; }
@@ -454,6 +454,16 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.enablePan = false; controls.enableDamping = true; controls.dampingFactor = 0.06;
 controls.minDistance = 7; controls.maxDistance = 20; controls.minPolarAngle = 0.9; controls.maxPolarAngle = 1.56;
 controls.rotateSpeed = 0.55; controls.dampingFactor = 0.045;   // 손을 떼도 관성으로 부드럽게 미끄러짐
+controls.zoomSpeed = 0.4;   // 두 손가락 확대(태블릿)도 천천히
+// 마우스 휠 확대: 한 번에 조금씩, 목표 거리까지 부드럽게 따라감
+const WZ = { target: null };
+container.addEventListener('wheel', e => {
+  e.preventDefault(); e.stopPropagation();   // OrbitControls의 '툭' 끊기는 확대 대신
+  if (FLY.active || zoomed) return;
+  const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+  const cur = WZ.target ?? camera.position.distanceTo(controls.target);
+  WZ.target = THREE.MathUtils.clamp(cur * Math.exp(THREE.MathUtils.clamp(dy, -120, 120) * 0.0009), controls.minDistance, controls.maxDistance);
+}, { passive: false, capture: true });
 function fitCamera() {
   const a = window.innerWidth / window.innerHeight;
   const dist = a < 0.8 ? 20 : a < 1.2 ? 16 : 13.8;
@@ -1164,8 +1174,20 @@ function lbZoom(z, cx, cy) {
   LB.x = ox - (ox - LB.x) * (nz / LB.z); LB.y = oy - (oy - LB.y) * (nz / LB.z); LB.z = nz;
   if (nz === 1) { LB.x = 0; LB.y = 0; } lbApply();
 }
+// 목표 배율까지 매 프레임 조금씩 다가가기 (부드러운 확대·축소)
+const LBZ = { t: 1, cx: null, cy: null, raf: 0 };
+function lbZoomTo(t, cx, cy) {
+  LBZ.t = Math.min(6, Math.max(1, t)); LBZ.cx = cx; LBZ.cy = cy;
+  if (!LBZ.raf) LBZ.raf = requestAnimationFrame(lbStep);
+}
+function lbStep() {
+  LBZ.raf = 0;
+  const nz = LB.z + (LBZ.t - LB.z) * 0.16;
+  if (Math.abs(LBZ.t - nz) < 0.002) { lbZoom(LBZ.t, LBZ.cx, LBZ.cy); return; }
+  lbZoom(nz, LBZ.cx, LBZ.cy); LBZ.raf = requestAnimationFrame(lbStep);
+}
 function lbShow(i) {
-  LB.i = (i + LB.list.length) % LB.list.length; LB.z = 1; LB.x = 0; LB.y = 0;
+  LB.i = (i + LB.list.length) % LB.list.length; LB.z = 1; LB.x = 0; LB.y = 0; LBZ.t = 1; if (LBZ.raf) { cancelAnimationFrame(LBZ.raf); LBZ.raf = 0; }
   lbImg.src = LB.list[LB.i]; lbApply();
   const many = LB.list.length > 1; document.getElementById('lbPrev').style.display = document.getElementById('lbNext').style.display = many ? '' : 'none';
 }
@@ -1178,20 +1200,24 @@ document.addEventListener('click', e => {   // 관리자 목록 썸네일 등
   else openLightbox([t.dataset.full], 0);
 });
 document.getElementById('lbClose').onclick = closeLightbox;
-document.getElementById('lbIn').onclick = () => lbZoom(LB.z * 1.5);
-document.getElementById('lbOut').onclick = () => lbZoom(LB.z / 1.5);
-document.getElementById('lbFit').onclick = () => lbZoom(1);
+document.getElementById('lbIn').onclick = () => lbZoomTo(LBZ.t * 1.25);
+document.getElementById('lbOut').onclick = () => lbZoomTo(LBZ.t / 1.25);
+document.getElementById('lbFit').onclick = () => lbZoomTo(1);
 document.getElementById('lbPrev').onclick = () => lbShow(LB.i - 1);
 document.getElementById('lbNext').onclick = () => lbShow(LB.i + 1);
-lbStage.addEventListener('wheel', e => { e.preventDefault(); lbZoom(LB.z * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY); }, { passive: false });
-lbStage.addEventListener('dblclick', e => lbZoom(LB.z > 1 ? 1 : 2.5, e.clientX, e.clientY));
+lbStage.addEventListener('wheel', e => {
+  e.preventDefault();
+  const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+  lbZoomTo(LBZ.t * Math.exp(-Math.max(-120, Math.min(120, dy)) * 0.0012), e.clientX, e.clientY);   // 휠 한 칸 ≈ 13%
+}, { passive: false });
+lbStage.addEventListener('dblclick', e => lbZoomTo(LBZ.t > 1.05 ? 1 : 2.2, e.clientX, e.clientY));
 lbStage.addEventListener('pointerdown', e => { lbStage.setPointerCapture(e.pointerId); LB.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); LB.moved = false; });
 lbStage.addEventListener('pointermove', e => {
   if (!LB.ptrs.has(e.pointerId)) return;
   const prev = LB.ptrs.get(e.pointerId); LB.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (LB.ptrs.size === 2) {   // 두 손가락으로 확대·축소
     const [a, b] = [...LB.ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
-    if (LB.pinch) lbZoom(LB.z * d / LB.pinch, (a.x + b.x) / 2, (a.y + b.y) / 2); LB.pinch = d; LB.moved = true;
+    if (LB.pinch) { lbZoom(LB.z * d / LB.pinch, (a.x + b.x) / 2, (a.y + b.y) / 2); LBZ.t = LB.z; } LB.pinch = d; LB.moved = true;
   } else if (LB.z > 1) { LB.x += e.clientX - prev.x; LB.y += e.clientY - prev.y; LB.moved = true; lbApply(); }
 });
 const lbUp = e => { LB.ptrs.delete(e.pointerId); if (LB.ptrs.size < 2) LB.pinch = null; };
@@ -1203,8 +1229,8 @@ window.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeLightbox();
   if (e.key === 'ArrowLeft') lbShow(LB.i - 1);
   if (e.key === 'ArrowRight') lbShow(LB.i + 1);
-  if (e.key === '+' || e.key === '=') lbZoom(LB.z * 1.5);
-  if (e.key === '-') lbZoom(LB.z / 1.5);
+  if (e.key === '+' || e.key === '=') lbZoomTo(LBZ.t * 1.25);
+  if (e.key === '-') lbZoomTo(LBZ.t / 1.25);
 }, true);
 
 // ---------- 쪽지 크게 보기 + 사진 추가 ----------
@@ -1764,7 +1790,14 @@ function animate() {
     controls.target.lerpVectors(FLY.fromTgt, FLY.toTgt, e);
     camera.lookAt(controls.target);
     if (k >= 1) { FLY.active = false; const f = FLY.after; FLY.after = null; if (f) f(); }
-  } else if (!zoomed) controls.update();
+  } else if (!zoomed) {
+    if (WZ.target !== null) {   // 휠 확대: 남은 거리의 10%씩 → 부드럽게 멈춤
+      const off = camera.position.clone().sub(controls.target), d = off.length(), nd = d + (WZ.target - d) * 0.1;
+      camera.position.copy(controls.target).add(off.setLength(nd));
+      if (Math.abs(WZ.target - nd) < 0.005) WZ.target = null;
+    }
+    controls.update();
+  }
   composer.render();
   requestAnimationFrame(animate);
 }
