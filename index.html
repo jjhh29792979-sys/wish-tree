@@ -258,9 +258,38 @@
   .ai-fill { padding: 12px; margin-bottom: 14px; border: 1px dashed rgba(233,201,143,.45); border-radius: 10px; background: rgba(233,201,143,.06); }
   .ai-fill .msg { margin-top: 8px; font-size: 14px; }
   .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: rgba(243,230,207,.8); margin-left: 8px; cursor: pointer; }
-  .lightbox { position: fixed; inset: 0; z-index: 30; background: rgba(5,3,2,.92); display: none; align-items: center; justify-content: center; padding: 24px; }
+  .card[data-id] { cursor: pointer; transition: transform .2s, box-shadow .2s; }
+  .card[data-id]:hover, .card[data-id]:focus-visible { transform: rotate(0deg) translateY(-4px) !important; box-shadow: 0 18px 34px rgba(0,0,0,.5); outline: none; }
+  .cphoto-one { position: relative; margin-bottom: 12px; }
+  .cphoto-one img { display: block; width: 100%; height: auto; max-height: 220px; object-fit: contain; background: #efe4cc; border-radius: 3px; }
+  .pcount { position: absolute; right: 6px; bottom: 6px; background: rgba(0,0,0,.6); color: #fff; font-family: 'Gowun Batang', serif; font-size: 13px; padding: 2px 8px; border-radius: 999px; }
+  .open-hint { margin-top: 8px; font-family: 'Gowun Batang', serif; font-size: 12px; color: #9a8466; text-align: right; }
+  .dpanel { width: min(820px, 100%); max-height: 92vh; }
+  .dbody { padding: 22px 24px 26px; overflow-y: auto; }
+  .back { display: inline-block !important; }
+  .dnote { background: linear-gradient(175deg, #fbf3e2, #efe0c2); color: #3b2a1a; border-radius: 4px; padding: 26px 26px 18px; font-family: 'Gaegu', cursive; box-shadow: 0 12px 26px rgba(0,0,0,.45); }
+  .dnote .msg { font-size: clamp(24px, 3vw, 30px); line-height: 1.4; font-weight: 700; word-break: keep-all; white-space: pre-wrap; }
+  .dnote .author { margin-top: 14px; text-align: right; font-size: 20px; opacity: .75; }
+  .dphotos { display: flex; flex-direction: column; gap: 14px; margin-top: 18px; }
+  .dph { position: relative; margin: 0; }
+  .dph img { display: block; width: 100%; height: auto; border-radius: 4px; background: #1a120c; cursor: zoom-in; box-shadow: 0 8px 20px rgba(0,0,0,.4); }
+  .dph-del { position: absolute; top: 8px; right: 8px; min-width: 34px; height: 34px; padding: 0 8px; background: rgba(20,14,10,.75); }
+  .dph-del.confirm { background: #a8121b; border-color: #a8121b; color: #fff; }
+  .dadd { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .dadd .msg { flex-basis: 100%; margin-top: 2px; }
+  .dpw { display: flex; gap: 8px; flex-basis: 100%; }
+  .dpw input { flex: 1; max-width: 220px; padding: 10px 12px; font-family: inherit; font-size: 16px; color: #f3e6cf; background: rgba(255,255,255,.06); border: 1px solid rgba(233,201,143,.35); border-radius: 8px; }
+  #detail { z-index: 20; }
+  .lightbox { position: fixed; inset: 0; z-index: 30; background: rgba(5,3,2,.95); display: none; align-items: center; justify-content: center; }
+  .lb-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; touch-action: none; padding: 60px 70px 80px; }
+  .lb-stage img { max-width: 100%; max-height: 100%; transform-origin: center center; user-select: none; transition: transform .05s linear; }
+  .lb-tools { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; background: rgba(20,14,10,.7); padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(233,201,143,.3); }
+  .lb-tools .icon-btn { width: 40px; height: 40px; font-size: 20px; }
+  #lbPct { min-width: 52px; text-align: center; font-size: 14px; color: #e9c98f; }
+  .lb-nav { position: absolute; top: 50%; transform: translateY(-50%); font-size: 26px; }
+  .lb-nav.prev { left: 14px; } .lb-nav.next { right: 14px; }
   .lightbox.open { display: flex; animation: fade .25s ease; }
-  .lightbox img { max-width: 100%; max-height: 100%; border-radius: 4px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+
   .lightbox .close-btn { position: absolute; top: 16px; right: 16px; }
   .status.link a { color: #e9c98f; text-decoration: none; }
   .status.link { opacity: 1 !important; }
@@ -353,7 +382,29 @@
     </div>
   </div>
 
-  <div class="lightbox" id="lightbox" role="dialog" aria-label="사진 크게 보기"><img id="lbImg" alt="" /><button class="close-btn" id="lbClose" aria-label="닫기">✕</button></div>
+  <div class="modal" id="detail" role="dialog" aria-modal="true" aria-label="쪽지 크게 보기">
+    <div class="panel dpanel">
+      <div class="panel-head">
+        <button class="nav-btn back" id="dBack" aria-label="목록으로">‹</button>
+        <div><div class="en" id="dSub">Wish</div><h2 id="dTitle">쪽지</h2></div>
+        <span class="sp"></span>
+        <button class="close-btn" id="dClose" aria-label="닫기">✕</button>
+      </div>
+      <div class="dbody" id="dBody"></div>
+    </div>
+  </div>
+  <div class="lightbox" id="lightbox" role="dialog" aria-label="사진 크게 보기">
+    <div class="lb-stage" id="lbStage"><img id="lbImg" alt="" draggable="false" /></div>
+    <div class="lb-tools">
+      <button class="icon-btn" id="lbOut" aria-label="축소">−</button>
+      <span id="lbPct">100%</span>
+      <button class="icon-btn" id="lbIn" aria-label="확대">+</button>
+      <button class="icon-btn" id="lbFit" aria-label="원래 크기로">⟲</button>
+    </div>
+    <button class="icon-btn lb-nav prev" id="lbPrev" aria-label="이전 사진">‹</button>
+    <button class="icon-btn lb-nav next" id="lbNext" aria-label="다음 사진">›</button>
+    <button class="close-btn" id="lbClose" aria-label="닫기">✕</button>
+  </div>
 
   <audio id="bgm" src="music.mp3" loop preload="auto"></audio>
 
@@ -916,6 +967,11 @@ const demoApi = (() => {
         case 'deleteSamples': { admin(p.password); const n = d.wishes.length; d.wishes = d.wishes.filter(x => x.source !== 'sample'); save(); return { ok: true, deleted: n - d.wishes.length }; }
         case 'setStatus': { admin(p.password); const w = d.wishes.find(x => String(x.id) === String(p.id)); if (w) w.status = p.status; save(); return { ok: true }; }
         case 'delete': admin(p.password); d.wishes = d.wishes.filter(x => String(x.id) !== String(p.id)); save(); return { ok: true };
+        case 'addPhotos': { admin(p.password); const w = d.wishes.find(x => String(x.id) === String(p.id)); if (!w) throw new Error('쪽지를 찾지 못했어요.');
+          const cur = String(w.photo || '').split('|').filter(Boolean); cur.push(...(p.photos || []).slice(0, 8 - cur.length)); w.photo = cur.join('|');
+          save(); return { ok: true, photo: w.photo }; }
+        case 'removePhoto': { admin(p.password); const w = d.wishes.find(x => String(x.id) === String(p.id)); if (!w) throw new Error('쪽지를 찾지 못했어요.');
+          w.photo = String(w.photo || '').split('|').filter(x => x && x !== p.photoId).join('|'); save(); return { ok: true, photo: w.photo }; }
       }
       throw new Error('알 수 없는 요청');
     }
@@ -972,13 +1028,18 @@ function openModal(key, silent) {
   cardsEl.innerHTML = list.length ? list.map((w, i) => {
     const by = [w.grade, banLabel(w.ban), w.author].filter(Boolean).join(' ');
     return `
-    <div class="card" style="--r:${((i * 37) % 5) - 2}deg;animation-delay:${Math.min(i, 14) * 0.05}s">
+    <div class="card" role="button" tabindex="0" data-id="${esc(w.id)}" style="--r:${((i * 37) % 5) - 2}deg;animation-delay:${Math.min(i, 14) * 0.05}s">
       <span class="tag" style="background:${esc(lv.color)}"></span>
-      ${photoList(w.photo).length ? `<div class="cphotos n${Math.min(photoList(w.photo).length, 4)}">${photoList(w.photo).map(ph => `<img class="cphoto" src="${esc(photoSrc(ph))}" alt="소원 사진" loading="lazy" data-full="${esc(photoSrc(ph, true))}" />`).join('')}</div>` : ''}
+      ${photoList(w.photo).length ? `<div class="cphoto-one"><img src="${esc(photoSrc(photoList(w.photo)[0]))}" alt="소원 사진" loading="lazy" />${photoList(w.photo).length > 1 ? `<span class="pcount">📷 ${photoList(w.photo).length}</span>` : ''}</div>` : ''}
       <div class="msg">${esc(w.message)}</div>
       <div class="author">– ${by ? esc(by) : '익명'}</div>
+      <div class="open-hint">눌러서 크게 보기 · 사진 추가</div>
     </div>`; }).join('') : `<div class="empty">아직 걸린 소원이 없어요</div>`;
   if (!silent) cardsEl.scrollTop = 0;
+  cardsEl.querySelectorAll('.card[data-id]').forEach(c => {
+    c.onclick = () => openDetail(key, c.dataset.id);
+    c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(key, c.dataset.id); } };
+  });
   modal.classList.add('open');
   const o = ornaments[key]; if (o) o.pulse = 1;
 }
@@ -1017,7 +1078,8 @@ function shrinkImage(file, max = DEMO ? 900 : 1400, q = 0.82) {   // 큰 사진�
     img.src = url;
   });
 }
-const MAX_PHOTOS = 4;
+const MAX_PHOTOS = 4;      // 쓸 때 첨부
+const MAX_PER_WISH = 8;    // 쪽지 하나에 달 수 있는 최대 사진 (나중에 추가 포함)
 const photoList = v => String(v || '').split('|').filter(Boolean);   // 여러 장은 | 로 구분
 function renderPhotoPrev(id) {
   const prev = document.getElementById(id + 'Prev'); if (!prev) return;
@@ -1079,15 +1141,134 @@ function bindAiFill() {
   };
 }
 
-// 사진 크게 보기 (카드·관리자 목록)
-const lb = document.getElementById('lightbox');
-document.addEventListener('click', e => {
+// ---------- 사진 크게 보기: 확대·축소·이동 ----------
+const lb = document.getElementById('lightbox'), lbImg = document.getElementById('lbImg'), lbStage = document.getElementById('lbStage');
+const LB = { list: [], i: 0, z: 1, x: 0, y: 0, ptrs: new Map(), pinch: null };
+function lbApply() { lbImg.style.transform = `translate(${LB.x}px, ${LB.y}px) scale(${LB.z})`; document.getElementById('lbPct').textContent = Math.round(LB.z * 100) + '%'; lbStage.style.cursor = LB.z > 1 ? 'grab' : 'zoom-in'; }
+function lbZoom(z, cx, cy) {
+  const nz = Math.min(6, Math.max(1, z)); const r = lbStage.getBoundingClientRect();
+  const ox = (cx ?? r.left + r.width / 2) - (r.left + r.width / 2), oy = (cy ?? r.top + r.height / 2) - (r.top + r.height / 2);
+  LB.x = ox - (ox - LB.x) * (nz / LB.z); LB.y = oy - (oy - LB.y) * (nz / LB.z); LB.z = nz;
+  if (nz === 1) { LB.x = 0; LB.y = 0; } lbApply();
+}
+function lbShow(i) {
+  LB.i = (i + LB.list.length) % LB.list.length; LB.z = 1; LB.x = 0; LB.y = 0;
+  lbImg.src = LB.list[LB.i]; lbApply();
+  const many = LB.list.length > 1; document.getElementById('lbPrev').style.display = document.getElementById('lbNext').style.display = many ? '' : 'none';
+}
+function openLightbox(list, i) { LB.list = list; lb.classList.add('open'); lbShow(i); }
+function closeLightbox() { lb.classList.remove('open'); }
+document.addEventListener('click', e => {   // 관리자 목록 썸네일 등
   const t = e.target.closest && e.target.closest('img[data-full]'); if (!t) return;
-  document.getElementById('lbImg').src = t.dataset.full; lb.classList.add('open');
+  const group = t.closest('[data-photos]');
+  if (group) { const list = [...group.querySelectorAll('img[data-full]')].map(x => x.dataset.full); openLightbox(list, list.indexOf(t.dataset.full)); }
+  else openLightbox([t.dataset.full], 0);
 });
-document.getElementById('lbClose').onclick = () => lb.classList.remove('open');
-lb.addEventListener('click', e => { if (e.target === lb) lb.classList.remove('open'); });
-window.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); }, true);
+document.getElementById('lbClose').onclick = closeLightbox;
+document.getElementById('lbIn').onclick = () => lbZoom(LB.z * 1.5);
+document.getElementById('lbOut').onclick = () => lbZoom(LB.z / 1.5);
+document.getElementById('lbFit').onclick = () => lbZoom(1);
+document.getElementById('lbPrev').onclick = () => lbShow(LB.i - 1);
+document.getElementById('lbNext').onclick = () => lbShow(LB.i + 1);
+lbStage.addEventListener('wheel', e => { e.preventDefault(); lbZoom(LB.z * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY); }, { passive: false });
+lbStage.addEventListener('dblclick', e => lbZoom(LB.z > 1 ? 1 : 2.5, e.clientX, e.clientY));
+lbStage.addEventListener('pointerdown', e => { lbStage.setPointerCapture(e.pointerId); LB.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); LB.moved = false; });
+lbStage.addEventListener('pointermove', e => {
+  if (!LB.ptrs.has(e.pointerId)) return;
+  const prev = LB.ptrs.get(e.pointerId); LB.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (LB.ptrs.size === 2) {   // 두 손가락으로 확대·축소
+    const [a, b] = [...LB.ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (LB.pinch) lbZoom(LB.z * d / LB.pinch, (a.x + b.x) / 2, (a.y + b.y) / 2); LB.pinch = d; LB.moved = true;
+  } else if (LB.z > 1) { LB.x += e.clientX - prev.x; LB.y += e.clientY - prev.y; LB.moved = true; lbApply(); }
+});
+const lbUp = e => { LB.ptrs.delete(e.pointerId); if (LB.ptrs.size < 2) LB.pinch = null; };
+lbStage.addEventListener('pointerup', e => { const tap = !LB.moved && LB.ptrs.size === 1; lbUp(e); if (tap && e.target === lbStage) closeLightbox(); });
+lbStage.addEventListener('pointercancel', lbUp);
+window.addEventListener('keydown', e => {
+  if (!lb.classList.contains('open')) return;
+  e.stopImmediatePropagation();
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowLeft') lbShow(LB.i - 1);
+  if (e.key === 'ArrowRight') lbShow(LB.i + 1);
+  if (e.key === '+' || e.key === '=') lbZoom(LB.z * 1.5);
+  if (e.key === '-') lbZoom(LB.z / 1.5);
+}, true);
+
+// ---------- 쪽지 크게 보기 + 사진 추가 ----------
+const detail = document.getElementById('detail'), dBody = document.getElementById('dBody');
+const DT = { key: null, id: null };
+function findWish(key, id) { return (wishes[key] || []).find(w => String(w.id) === String(id)); }
+function openDetail(key, id) { DT.key = key; DT.id = id; detail.classList.add('open'); renderDetail(); }
+function closeDetail() { detail.classList.remove('open'); }
+document.getElementById('dBack').onclick = closeDetail;
+document.getElementById('dClose').onclick = () => { closeDetail(); closeModal(); };
+detail.addEventListener('click', e => { if (e.target === detail) closeDetail(); });
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && detail.classList.contains('open') && !lb.classList.contains('open')) { e.stopImmediatePropagation(); closeDetail(); } }, true);
+function renderDetail(note) {
+  const w = findWish(DT.key, DT.id); const lv = LV[DT.key];
+  if (!w) { dBody.innerHTML = '<div class="empty">이 쪽지를 찾을 수 없어요</div>'; return; }
+  const by = [lv.name, w.grade, banLabel(w.ban), w.author].filter(Boolean).join(' ');
+  const photos = photoList(w.photo);
+  document.getElementById('dTitle').textContent = (w.author || '익명') + '의 소원';
+  document.getElementById('dSub').textContent = `${lv.ornament} · ${photos.length} photo${photos.length === 1 ? '' : 's'}`;
+  const admin = !!W.adminPw;
+  dBody.innerHTML = `
+    <div class="dnote">
+      <div class="msg">${esc(w.message)}</div>
+      <div class="author">– ${esc(by)}</div>
+    </div>
+    <div class="dadd">
+      <label class="btn" for="dFile">📷 사진 추가하기</label><input id="dFile" type="file" accept="image/*" multiple hidden />
+      <span class="hint" style="margin:0">쪽지 하나에 최대 ${MAX_PER_WISH}장 · 사진을 누르면 크게 볼 수 있어요</span>
+      <div id="dPw" class="dpw" hidden>
+        <input id="dPwIn" type="password" inputmode="numeric" placeholder="관리자 비밀번호" />
+        <button class="btn ghost small" id="dPwGo">확인</button>
+      </div>
+      <div class="msg" id="dMsg"></div>
+    </div>
+    <div class="dphotos" data-photos>
+      ${photos.map((ph, i) => `<figure class="dph"><img src="${esc(photoSrc(ph, true))}" data-full="${esc(photoSrc(ph, true))}" alt="쪽지 사진 ${i + 1}" loading="lazy" />${admin ? `<button class="bx dph-del" data-ph="${esc(ph)}" aria-label="이 사진 지우기">✕</button>` : ''}</figure>`).join('')}
+    </div>
+    `;
+  if (note) say('dMsg', note);
+  const input = document.getElementById('dFile');
+  let pending = null;
+  const doAdd = async files => {
+    say('dMsg', '사진 준비 중…');
+    try {
+      const room = MAX_PER_WISH - photos.length;
+      if (room <= 0) throw new Error(`이 쪽지에는 사진을 더 달 수 없어요. (최대 ${MAX_PER_WISH}장)`);
+      const list = []; for (const f of [...files].slice(0, room)) list.push(await shrinkImage(f));
+      say('dMsg', `사진 ${list.length}장을 쪽지에 다는 중…`);
+      const r = await API.post({ action: 'addPhotos', password: W.adminPw, id: w.id, photos: list });
+      w.photo = r.photo; openModal(DT.key, true);
+      renderDetail(`✅ 사진 ${list.length}장을 이 쪽지에 달았어요.` + (files.length > room ? ` (최대 ${MAX_PER_WISH}장이라 나머지는 뺐어요)` : ''));
+    } catch (e) {
+      if (/비밀번호/.test(e.message)) { W.adminPw = ''; ss.set('wtAdmin', ''); }
+      say('dMsg', e.message, true);
+    }
+  };
+  input.onchange = () => {
+    const fs = [...input.files]; input.value = ''; if (!fs.length) return;
+    if (!W.adminPw) { pending = fs; document.getElementById('dPw').hidden = false; say('dMsg', '사진을 달려면 관리자 비밀번호를 입력해 주세요.'); document.getElementById('dPwIn').focus(); return; }
+    doAdd(fs);
+  };
+  const pwGo = async () => {
+    const pw = document.getElementById('dPwIn').value.trim(); if (!pw) return;
+    try { await API.post({ action: 'verify', password: pw }); W.adminPw = pw; ss.set('wtAdmin', pw); document.getElementById('dPw').hidden = true; if (pending) doAdd(pending); }
+    catch (e) { say('dMsg', e.message, true); }
+  };
+  document.getElementById('dPwGo').onclick = pwGo;
+  document.getElementById('dPwIn').addEventListener('keydown', e => { if (e.key === 'Enter') pwGo(); });
+  dBody.querySelectorAll('.dph-del').forEach(b => b.onclick = async e => {
+    e.stopPropagation();
+    if (!b.classList.contains('confirm')) { b.classList.add('confirm'); b.textContent = '지울까요?'; setTimeout(() => { if (b.isConnected) { b.classList.remove('confirm'); b.textContent = '✕'; } }, 3000); return; }
+    b.disabled = true;
+    try { const r = await API.post({ action: 'removePhoto', password: W.adminPw, id: w.id, photoId: b.dataset.ph }); w.photo = r.photo; openModal(DT.key, true); renderDetail('🗑 사진을 지웠어요.'); }
+    catch (e2) { say('dMsg', e2.message, true); b.disabled = false; }
+  });
+}
+
 
 // ---------- 첫 화면 / 모드 ----------
 function setMode(m) { document.body.classList.toggle('mode-home', m === 'home'); }
@@ -1412,7 +1593,7 @@ function renderSheet() {
       <td class="nw">${esc(banLabel(w.ban))}</td>
       <td class="nw">${esc(w.author) || '<span class="dim">익명</span>'}</td>
       <td class="m">${esc(w.message)}</td>
-      <td><div class="sthumbs">${photoList(w.photo).map(ph => `<img class="sthumb" src="${esc(photoSrc(ph))}" alt="" data-full="${esc(photoSrc(ph, true))}" />`).join('')}</div></td>
+      <td><div class="sthumbs" data-photos>${photoList(w.photo).map(ph => `<img class="sthumb" src="${esc(photoSrc(ph))}" alt="" data-full="${esc(photoSrc(ph, true))}" />`).join('')}</div></td>
       <td class="nw dim">${w.source === 'basic' ? '기본' : w.source === 'admin' ? '관리자' : w.source === 'sample' ? '예시' : '시트'}</td>
       <td class="nw dim">${esc(String(w.createdAt || '').slice(5))}</td>
       <td class="nw">${w.status === 'pending'
