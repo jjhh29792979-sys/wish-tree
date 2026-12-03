@@ -7,7 +7,7 @@
 //  ※ 실제 비밀번호는 여기에 적지 않습니다. (Apps Script 스크립트 속성에 저장)
 // =====================================================
 window.WISH_CONFIG = {
-  APPS_SCRIPT_URL: '',
+  APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbzfoLECTX9HCxNPddlDf5MbD7SuCn0R_4Vp0W9YG25L-Ln9iqF2aJUCgEgNFGuLTrJ_4Q/exec',
 
   // 트리 페이지가 소원을 다시 불러오는 간격(초)
   REFRESH_SECONDS: 60,
