@@ -244,10 +244,20 @@
   .sbtn.del.confirm { background: #a8121b; color: #fff; border-color: #a8121b; }
   .photo-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .photo-prev { position: relative; display: flex; align-items: center; gap: 8px; }
-  .photo-prev img { height: 72px; max-width: 140px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(233,201,143,.4); }
+  .photo-prev img { height: 64px; max-width: 110px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(233,201,143,.4); }
   .photo-prev .bx { width: 30px; height: 30px; }
-  .card .cphoto { width: 100%; max-height: 190px; object-fit: cover; border-radius: 3px; margin-bottom: 12px; cursor: zoom-in; background: #eee3cc; }
-  .sthumb { width: 54px; height: 40px; object-fit: cover; border-radius: 4px; cursor: zoom-in; display: block; }
+  .cphotos { display: grid; gap: 4px; margin-bottom: 12px; }
+  .cphotos.n2, .cphotos.n3, .cphotos.n4 { grid-template-columns: 1fr 1fr; }
+  .cphotos.n3 .cphoto:first-child { grid-column: 1 / -1; }
+  .card .cphoto { width: 100%; height: 100%; max-height: 190px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 3px; cursor: zoom-in; background: #eee3cc; display: block; }
+  .cphotos.n1 .cphoto { aspect-ratio: auto; }
+  .sthumbs { display: flex; gap: 3px; }
+  .sthumb { width: 46px; height: 36px; object-fit: cover; border-radius: 4px; cursor: zoom-in; display: block; }
+  .pp { position: relative; display: inline-flex; align-items: center; gap: 4px; }
+  .photo-prev { flex-wrap: wrap; }
+  .ai-fill { padding: 12px; margin-bottom: 14px; border: 1px dashed rgba(233,201,143,.45); border-radius: 10px; background: rgba(233,201,143,.06); }
+  .ai-fill .msg { margin-top: 8px; font-size: 14px; }
+  .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: rgba(243,230,207,.8); margin-left: 8px; cursor: pointer; }
   .lightbox { position: fixed; inset: 0; z-index: 30; background: rgba(5,3,2,.92); display: none; align-items: center; justify-content: center; padding: 24px; }
   .lightbox.open { display: flex; animation: fade .25s ease; }
   .lightbox img { max-width: 100%; max-height: 100%; border-radius: 4px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
@@ -890,7 +900,7 @@ const demoApi = (() => {
   const mk = (it, level, grade, status, source) => {
     const message = String(it.message || '').trim().slice(0, 300);
     if (!message) throw new Error('소원 내용을 입력해 주세요.');
-    return { id: 'd' + Date.now() + Math.random().toString(36).slice(2, 6), createdAt: nowStr(), level: it.level || level, grade: it.grade ?? grade ?? '', ban: String(it.ban ?? '').trim().slice(0, 10), author: String(it.author || '').trim().slice(0, 30), message, status: status || (it.status === 'pending' ? 'pending' : 'approved'), source, photo: it.photo || '' };
+    return { id: 'd' + Date.now() + Math.random().toString(36).slice(2, 6), createdAt: nowStr(), level: it.level || level, grade: it.grade ?? grade ?? '', ban: String(it.ban ?? '').trim().slice(0, 10), author: String(it.author || '').trim().slice(0, 30), message, status: status || (it.status === 'pending' ? 'pending' : 'approved'), source, photo: (Array.isArray(it.photos) ? it.photos : (it.photo ? [it.photo] : [])).slice(0, 4).join('|') };
   };
   return {
     async list() { return load().wishes.filter(w => w.status === 'approved'); },
@@ -964,7 +974,7 @@ function openModal(key, silent) {
     return `
     <div class="card" style="--r:${((i * 37) % 5) - 2}deg;animation-delay:${Math.min(i, 14) * 0.05}s">
       <span class="tag" style="background:${esc(lv.color)}"></span>
-      ${w.photo ? `<img class="cphoto" src="${esc(photoSrc(w.photo))}" alt="소원 사진" loading="lazy" data-full="${esc(photoSrc(w.photo, true))}" />` : ''}
+      ${photoList(w.photo).length ? `<div class="cphotos n${Math.min(photoList(w.photo).length, 4)}">${photoList(w.photo).map(ph => `<img class="cphoto" src="${esc(photoSrc(ph))}" alt="소원 사진" loading="lazy" data-full="${esc(photoSrc(ph, true))}" />`).join('')}</div>` : ''}
       <div class="msg">${esc(w.message)}</div>
       <div class="author">– ${by ? esc(by) : '익명'}</div>
     </div>`; }).join('') : `<div class="empty">아직 걸린 소원이 없어요</div>`;
@@ -1007,19 +1017,68 @@ function shrinkImage(file, max = DEMO ? 900 : 1400, q = 0.82) {   // 큰 사진�
     img.src = url;
   });
 }
+const MAX_PHOTOS = 4;
+const photoList = v => String(v || '').split('|').filter(Boolean);   // 여러 장은 | 로 구분
+function renderPhotoPrev(id) {
+  const prev = document.getElementById(id + 'Prev'); if (!prev) return;
+  const list = PHOTO[id] || [];
+  prev.innerHTML = list.map((d, i) => `<span class="pp"><img src="${d}" alt="첨부한 사진 ${i + 1}" /><button class="bx" type="button" data-i="${i}" aria-label="사진 빼기">✕</button></span>`).join('')
+    + (list.length ? `<span class="hint" style="margin:0">${list.length} / ${MAX_PHOTOS}장</span>` : '');
+  prev.querySelectorAll('.bx').forEach(b => b.onclick = () => { PHOTO[id].splice(+b.dataset.i, 1); renderPhotoPrev(id); });
+}
+async function addPhotos(id, files) {
+  const prev = document.getElementById(id + 'Prev');
+  PHOTO[id] = PHOTO[id] || [];
+  const room = MAX_PHOTOS - PHOTO[id].length;
+  if (room <= 0) { prev.insertAdjacentHTML('beforeend', `<span class="msg err" style="margin:0">사진은 최대 ${MAX_PHOTOS}장까지예요.</span>`); return; }
+  const pick = [...files].slice(0, room);
+  try { for (const f of pick) PHOTO[id].push(await shrinkImage(f)); renderPhotoPrev(id); }
+  catch (e) { renderPhotoPrev(id); prev.insertAdjacentHTML('beforeend', `<span class="msg err" style="margin:0">${esc(e.message)}</span>`); }
+  if (files.length > room) prev.insertAdjacentHTML('beforeend', `<span class="msg err" style="margin:0">최대 ${MAX_PHOTOS}장까지만 넣었어요.</span>`);
+}
 function bindPhoto(id) {
-  const input = document.getElementById(id), prev = document.getElementById(id + 'Prev'); if (!input) return;
-  PHOTO[id] = null;
+  const input = document.getElementById(id); if (!input) return;
+  PHOTO[id] = [];
+  input.onchange = () => { const fs = [...input.files]; input.value = ''; if (fs.length) addPhotos(id, fs); };
+}
+// ---------- 제미나이 (관리자 화면) ----------
+async function aiPing() {
+  const b = document.getElementById('aiPing'); b.disabled = true; say('aiPingMsg', '제미나이에 연결하는 중…');
+  try {
+    if (DEMO) throw new Error('AI 기능은 실제 사이트에서만 쓸 수 있어요.');
+    const r = await API.post({ action: 'aiPing', password: W.adminPw });
+    say('aiPingMsg', `✅ 제미나이 연결 성공 · 모델: ${r.model} · 답: "${r.reply}"`);
+  } catch (e) { say('aiPingMsg', '❌ ' + e.message, true); }
+  finally { b.disabled = false; }
+}
+function bindAiFill() {
+  const input = document.getElementById('aiFile'); if (!input) return;
   input.onchange = async () => {
     const f = input.files[0]; input.value = ''; if (!f) return;
-    prev.innerHTML = '<span class="hint" style="margin:0">사진 준비 중…</span>';
+    say('aiMsg', '🤖 쪽지를 읽는 중… (10초쯤 걸려요)');
     try {
-      PHOTO[id] = await shrinkImage(f);
-      prev.innerHTML = `<img src="${PHOTO[id]}" alt="첨부한 사진" /><button class="bx" type="button" aria-label="사진 빼기">✕</button>`;
-      prev.querySelector('.bx').onclick = () => { PHOTO[id] = null; prev.innerHTML = ''; };
-    } catch (e) { PHOTO[id] = null; prev.innerHTML = `<span class="msg err" style="margin:0">${esc(e.message)}</span>`; }
+      if (DEMO) throw new Error('AI 기능은 실제 사이트에서만 쓸 수 있어요.');
+      const img = await shrinkImage(f, 1600, 0.85);
+      const r = await API.post({ action: 'aiRead', password: W.adminPw, photo: img });
+      const x = r.result || {};
+      const level = toLevel(x.level);
+      if (level) { const lv = document.getElementById('aLevel'); lv.value = level; lv.onchange(); }
+      const cur = document.getElementById('aLevel').value;
+      const g = document.getElementById('aGrade');
+      if (x.grade && g) { const gv = toGrade(cur, x.grade); if ([...g.options].some(o => o.value === gv)) g.value = gv; }
+      if (x.ban) document.getElementById('aBan').value = x.ban;
+      if (x.author) document.getElementById('aAuthor').value = x.author;
+      if (x.message) document.getElementById('aMsg').value = x.message;
+      if (document.getElementById('aiAttach').checked) {
+        PHOTO.aPhoto = PHOTO.aPhoto || [];
+        if (PHOTO.aPhoto.length < MAX_PHOTOS) { PHOTO.aPhoto.unshift(await shrinkImage(f)); renderPhotoPrev('aPhoto'); }
+      }
+      if (!x.message) say('aiMsg', '⚠ 소원 글자를 읽지 못했어요. ' + (x.note || '직접 입력해 주세요.'), true);
+      else say('aiMsg', '✅ 읽은 내용을 칸에 채웠어요. 틀린 곳이 없는지 확인한 뒤 「트리에 바로 달기」를 눌러 주세요.' + (x.note ? ` (참고: ${x.note})` : ''));
+    } catch (e) { say('aiMsg', '❌ ' + e.message, true); }
   };
 }
+
 // 사진 크게 보기 (카드·관리자 목록)
 const lb = document.getElementById('lightbox');
 document.addEventListener('click', e => {
@@ -1103,7 +1162,7 @@ function basicForm(prev = {}) {
     </div>
     <div class="field"><label for="fAuthor">이름 <span class="opt">(비우면 '익명' · 예: 김○○)</span></label><input id="fAuthor" maxlength="30" placeholder="이름" /></div>
     <div class="field"><label for="fMsg">나의 크리스마스 소원</label><textarea id="fMsg" maxlength="300" placeholder="소원을 적어 주세요"></textarea><div class="count"><span id="fCnt">0</span> / 300</div></div>
-    <div class="field"><label>사진 <span class="opt">(선택 · 소원 쪽지나 그림 사진)</span></label><div class="photo-row"><label class="btn ghost small" for="fPhoto">📷 사진 첨부하기</label><input id="fPhoto" type="file" accept="image/*" hidden /><div class="photo-prev" id="fPhotoPrev"></div></div></div>
+    <div class="field"><label>사진 <span class="opt">(선택 · 최대 4장 · 쪽지, 그림, 아이 사진)</span></label><div class="photo-row"><label class="btn ghost small" for="fPhoto">📷 사진 첨부하기</label><input id="fPhoto" type="file" accept="image/*" multiple hidden /><div class="photo-prev" id="fPhotoPrev"></div></div><p class="hint" style="margin-top:6px">얼굴이 나온 사진은 보호자 동의를 받은 경우에만 올려 주세요.</p></div>
     <div class="actions"><button class="btn" id="fSend">소원 보내기 🎁</button><button class="btn ghost" id="fOut">나가기</button></div>
     <div class="msg" id="fMsgBox"></div>`;
   bindTabs(); bindLevelGrade();
@@ -1118,9 +1177,10 @@ function basicForm(prev = {}) {
     if (!message) return say('fMsgBox', '소원 내용을 적어 주세요.', true);
     document.getElementById('fSend').disabled = true; say('fMsgBox', '보내는 중…');
     try {
-      say('fMsgBox', PHOTO.fPhoto ? '사진과 함께 보내는 중…' : '보내는 중…');
-      await API.post({ action: 'submit', level, grade, ban, author, message, photo: PHOTO.fPhoto || '' });
-      PHOTO.fPhoto = null;
+      const photos = PHOTO.fPhoto || [];
+      say('fMsgBox', photos.length ? `사진 ${photos.length}장과 함께 보내는 중…` : '보내는 중…');
+      await API.post({ action: 'submit', level, grade, ban, author, message, photos });
+      PHOTO.fPhoto = [];
       wBody.innerHTML = `
         <div class="done">
           <div class="big">🎁</div>
@@ -1155,6 +1215,11 @@ function adminView() {
           <div class="drop" id="xDrop">여기로 엑셀 파일을 끌어다 놓아도 돼요</div>
           <div id="xPrev"></div>`
         : `
+          <div class="ai-fill">
+            <label class="btn ghost small" for="aiFile">🤖 쪽지 사진으로 자동 입력</label><input id="aiFile" type="file" accept="image/*" hidden />
+            <label class="chk"><input type="checkbox" id="aiAttach" checked /> 읽은 쪽지 사진도 소원에 첨부</label>
+            <div class="msg" id="aiMsg"></div>
+          </div>
           <div class="row3">
             <div class="field"><label for="aLevel">학교급</label><select id="aLevel">${levelOpts('elem')}</select></div>
             ${gradeField('elem', 'aGrade')}
@@ -1162,9 +1227,14 @@ function adminView() {
           </div>
           <div class="field"><label for="aAuthor">이름</label><input id="aAuthor" maxlength="30" placeholder="비우면 익명" /></div>
           <div class="field"><label for="aMsg">소원</label><textarea id="aMsg" maxlength="300" placeholder="쪽지 내용을 그대로 적어 주세요"></textarea></div>
-          <div class="field"><label>사진 <span class="opt">(선택 · 소원 쪽지나 그림 사진)</span></label><div class="photo-row"><label class="btn ghost small" for="aPhoto">📷 사진 첨부하기</label><input id="aPhoto" type="file" accept="image/*" hidden /><div class="photo-prev" id="aPhotoPrev"></div></div></div>`}
+          <div class="field"><label>사진 <span class="opt">(선택 · 최대 4장 · 쪽지, 그림, 아이 사진)</span></label><div class="photo-row"><label class="btn ghost small" for="aPhoto">📷 사진 첨부하기</label><input id="aPhoto" type="file" accept="image/*" multiple hidden /><div class="photo-prev" id="aPhotoPrev"></div></div><p class="hint" style="margin-top:6px">얼굴이 나온 사진은 보호자 동의를 받은 경우에만 올려 주세요.</p></div>`}
         <div class="actions"><button class="btn" id="aSave">트리에 바로 달기</button></div>
         <div class="msg" id="aMsgBox"></div>
+        <div class="sample-box">
+          <h5>AI 도우미 (제미나이)</h5>
+          <div class="actions"><button class="btn ghost small" id="aiPing">AI 연결 확인</button></div>
+          <div class="msg" id="aiPingMsg"></div>
+        </div>
         <div class="sample-box">
           <h5>예시 소원</h5>
           <div class="actions"><button class="btn ghost small" id="sMake">예시 소원 만들기</button><button class="btn ghost small" id="sDel">예시 소원 모두 삭제</button></div>
@@ -1185,6 +1255,8 @@ function adminView() {
   bindTabs();
   if (W.bulk) bindExcel(); else { bindLevelGrade('aLevel', 'aGrade'); bindPhoto('aPhoto'); }
   document.getElementById('sMake').onclick = makeSamples;
+  document.getElementById('aiPing').onclick = aiPing;
+  if (!W.bulk) bindAiFill();
   document.getElementById('sDel').onclick = e => deleteSamples(e.currentTarget);
   wBody.querySelectorAll('.mt').forEach(b => b.onclick = () => { W.bulk = b.dataset.b === '1'; adminView(); });
   document.getElementById('aOut').onclick = () => { W.adminPw = ''; ss.set('wtAdmin', ''); renderWrite(); };
@@ -1196,7 +1268,7 @@ function adminView() {
       if (!items.length) return say('aMsgBox', '먼저 엑셀 파일을 첨부해 주세요. (올릴 수 있는 줄이 없어요)', true);
     } else {
       const level = document.getElementById('aLevel').value, grade = document.getElementById('aGrade').value;
-      items = [{ level, grade, ban: document.getElementById('aBan').value.trim(), author: document.getElementById('aAuthor').value.trim(), message: document.getElementById('aMsg').value.trim(), photo: PHOTO.aPhoto || '' }].filter(x => x.message);
+      items = [{ level, grade, ban: document.getElementById('aBan').value.trim(), author: document.getElementById('aAuthor').value.trim(), message: document.getElementById('aMsg').value.trim(), photos: PHOTO.aPhoto || [] }].filter(x => x.message);
     }
     if (!items.length) return say('aMsgBox', '소원 내용을 입력해 주세요.', true);
     document.getElementById('aSave').disabled = true; say('aMsgBox', '저장 중…');
@@ -1210,7 +1282,7 @@ function adminView() {
       const r = { added };
       say('aMsgBox', W.bulk ? `✅ 소원 ${r.added}개를 하나씩 트리에 달았어요.` : `✅ ${LV[items[0].level].name} ${items[0].grade} 소원을 트리에 달았어요.`);
       if (W.bulk) { W.xl = null; document.getElementById('xPrev').innerHTML = ''; }
-      else { document.getElementById('aMsg').value = ''; document.getElementById('aAuthor').value = ''; PHOTO.aPhoto = null; document.getElementById('aPhotoPrev').innerHTML = ''; }
+      else { document.getElementById('aMsg').value = ''; document.getElementById('aAuthor').value = ''; PHOTO.aPhoto = []; renderPhotoPrev('aPhoto'); }
       loadAdmin(); loadWishes();
     } catch (e) { say('aMsgBox', e.message, true); }
     finally { const b = document.getElementById('aSave'); if (b) b.disabled = false; }
@@ -1340,7 +1412,7 @@ function renderSheet() {
       <td class="nw">${esc(banLabel(w.ban))}</td>
       <td class="nw">${esc(w.author) || '<span class="dim">익명</span>'}</td>
       <td class="m">${esc(w.message)}</td>
-      <td>${w.photo ? `<img class="sthumb" src="${esc(photoSrc(w.photo))}" alt="" data-full="${esc(photoSrc(w.photo, true))}" />` : ''}</td>
+      <td><div class="sthumbs">${photoList(w.photo).map(ph => `<img class="sthumb" src="${esc(photoSrc(ph))}" alt="" data-full="${esc(photoSrc(ph, true))}" />`).join('')}</div></td>
       <td class="nw dim">${w.source === 'basic' ? '기본' : w.source === 'admin' ? '관리자' : w.source === 'sample' ? '예시' : '시트'}</td>
       <td class="nw dim">${esc(String(w.createdAt || '').slice(5))}</td>
       <td class="nw">${w.status === 'pending'
