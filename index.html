@@ -6,7 +6,7 @@
 <title>우리 학교 소원 트리</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=Gowun+Batang:wght@400;700&family=Gaegu:wght@400;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Gowun+Batang:wght@400;700&family=Gaegu:wght@400;700&display=swap" rel="stylesheet" />
 <style>
   /* VOICE: 조용하고 따뜻한 겨울밤 — 시네마틱 코지
      IDEA: 불 꺼진 거실, 트리 전구만 켜 둔 크리스마스 밤
@@ -14,10 +14,12 @@
      COLOUR: 거의 검은 갈색 + 전구의 호박빛 + 오너먼트의 빨강·금
      TYPE: Cormorant Garamond(영문), Gowun Batang(한글 세리프), 카드는 Gaegu */
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  input, select, textarea, button { font-weight: inherit; }
+  .en, .home-hint, .lv-btn .cnt, #loader .en { font-weight: 700 !important; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0806; }
   body {
-    font-family: 'Gowun Batang', 'Nanum Myeongjo', serif;
-    color: #f3e6cf; -webkit-tap-highlight-color: transparent; user-select: none;
+    font-family: 'Gowun Batang', 'Nanum Myeongjo', serif; font-weight: 700;
+    color: #f8ecd6; -webkit-tap-highlight-color: transparent; user-select: none;
   }
   #scene { position: fixed; inset: 0; }
   canvas { display: block; touch-action: none; }
@@ -41,7 +43,7 @@
     opacity: 0; animation: rise 2.4s 1.2s ease forwards;
   }
   .title .en { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(17px, 2.2vw, 24px); color: #e9c98f; letter-spacing: .5px; }
-  .title h1 { font-weight: 400; font-size: clamp(26px, 3.6vw, 42px); line-height: 1.15; margin-top: 4px; letter-spacing: 1px; }
+  .title h1 { font-weight: 700; font-size: clamp(26px, 3.6vw, 42px); line-height: 1.15; margin-top: 4px; letter-spacing: 1px; }
   .caption {
     position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); text-align: center; width: 92%;
     font-size: clamp(14px, 1.6vw, 17px); color: rgba(243,230,207,.75); pointer-events: none;
@@ -97,7 +99,7 @@
   .panel-head { display: flex; align-items: center; gap: 14px; padding: 20px 24px 16px; border-bottom: 1px solid rgba(233,201,143,.18); }
   .panel-head .badge { width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(233,201,143,.5); display: grid; place-items: center; font-size: 22px; }
   .panel-head .en { font-family: 'Cormorant Garamond', serif; font-style: italic; color: #e9c98f; font-size: 16px; }
-  .panel-head h2 { font-weight: 400; font-size: clamp(22px, 3vw, 30px); }
+  .panel-head h2 { font-weight: 700; font-size: clamp(22px, 3vw, 30px); }
   .panel-head .sp { flex: 1; }
   .nav-btn, .close-btn {
     width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(233,201,143,.45); background: transparent;
@@ -165,7 +167,7 @@
   .hint { margin-top: 12px; font-size: 14px; color: rgba(243,230,207,.6); }
   .field { margin-bottom: 14px; }
   .field label { display: block; font-size: 15px; color: #e9c98f; margin-bottom: 6px; }
-  .opt { font-size: 13px; color: rgba(243,230,207,.55); font-weight: 400; }
+  .opt { font-size: 13px; color: rgba(243,230,207,.7); font-weight: 700; }
   .field input, .field select, .field textarea {
     width: 100%; padding: 12px 14px; font-family: inherit; font-size: 17px; color: #f3e6cf;
     background: rgba(255,255,255,.05); border: 1px solid rgba(233,201,143,.3); border-radius: 10px;
@@ -174,7 +176,7 @@
   .field select { background: #fff; color: #2b2118; border-color: #e9c98f; }
   .field select:focus { background: #fff; }
   .field select option { color: #2b2118; background: #fff; }
-  .field textarea { min-height: 140px; resize: vertical; line-height: 1.45; font-family: 'Gaegu', cursive; font-size: 22px; }
+  .field textarea { min-height: 140px; resize: vertical; line-height: 1.45; font-family: 'Gaegu', cursive; font-size: 22px; font-weight: 700; }
   .count { text-align: right; font-size: 13px; color: rgba(243,230,207,.5); margin-top: 4px; }
   .row2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; }
   .row3 { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr) minmax(0,.7fr); gap: 10px; }
@@ -190,7 +192,7 @@
   .msg.err { color: #ff9a8a; } .msg.ok { color: #a8e6b8; }
   .done { text-align: center; padding: 34px 10px 20px; }
   .done .big { font-size: 64px; animation: up .6s ease; }
-  .done h3 { font-weight: 400; font-size: 27px; margin: 12px 0 8px; }
+  .done h3 { font-weight: 700; font-size: 27px; margin: 12px 0 8px; }
   .done p { color: #e9c98f; font-size: 21px; }
 
   /* 관리자 */
@@ -198,7 +200,7 @@
   .admin-grid > section { min-width: 0; }
   .admin-grid.bulk { grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); }
   .wbody { overflow-x: hidden; }
-  .admin-form h4, .admin-list h4 { font-weight: 400; font-size: 19px; margin-bottom: 12px; }
+  .admin-form h4, .admin-list h4 { font-weight: 700; font-size: 19px; margin-bottom: 12px; }
   .admin-form .field textarea { min-height: 110px; }
   .mini-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
   .mt { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(233,201,143,.35); background: transparent; color: #f3e6cf; font-family: inherit; font-size: 14px; cursor: pointer; }
@@ -212,7 +214,7 @@
   .brow textarea { font-family: 'Gaegu', cursive; font-size: 18px; resize: vertical; }
   .bx { border: 1px solid rgba(233,201,143,.35); background: transparent; color: #f3e6cf; border-radius: 8px; cursor: pointer; }
   .xsteps { margin: 0 0 12px 18px; font-size: 14px; line-height: 1.6; color: rgba(243,230,207,.8); }
-  .xsteps b { color: #e9c98f; font-weight: 400; }
+  .xsteps b { color: #e9c98f; font-weight: 700; }
   a.btn, label.btn { display: inline-flex; align-items: center; text-decoration: none; }
   .drop { margin-top: 10px; padding: 16px; border: 1.5px dashed rgba(233,201,143,.4); border-radius: 10px; text-align: center; font-size: 14px; color: rgba(243,230,207,.6); }
   .drop.on { background: rgba(233,201,143,.12); border-color: #e9c98f; }
@@ -220,7 +222,7 @@
   .xwrap { max-height: 34vh; }
   .sheet tr.bad td { background: #ffe1dc; } .sheet .why { color: #a8121b; font-size: 12.5px; margin-top: 3px; }
   .sample-box { margin-top: 22px; padding-top: 14px; border-top: 1px solid rgba(233,201,143,.2); }
-  .sample-box h5 { font-weight: 400; font-size: 15px; color: #e9c98f; margin-bottom: 4px; }
+  .sample-box h5 { font-weight: 700; font-size: 15px; color: #e9c98f; margin-bottom: 4px; }
   .btn.ghost.confirm { background: #a8121b; border-color: #a8121b; color: #fff; }
   .list-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
@@ -242,6 +244,7 @@
   .sbtn { padding: 5px 10px; border-radius: 6px; border: 1px solid #c9b48c; background: #fff; color: #2b2118; font-size: 13px; cursor: pointer; margin: 1px 2px; white-space: nowrap; font-family: inherit; }
   .sbtn.ok { background: #1d5a32; color: #fff; border-color: #1d5a32; }
   .sbtn.del.confirm { background: #a8121b; color: #fff; border-color: #a8121b; }
+  .ppend { margin-top: 6px; padding: 6px; border: 1px dashed #d9a441; border-radius: 6px; background: #fff7e0; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
   .photo-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .photo-prev { position: relative; display: flex; align-items: center; gap: 8px; }
   .photo-prev img { height: 64px; max-width: 110px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(233,201,143,.4); }
@@ -727,7 +730,7 @@ function makeLabel(text) {
     g.fillStyle = 'rgba(18,12,8,0.72)';
     const r = 54; g.beginPath(); g.moveTo(r, 6); g.arcTo(w - 6, 6, w - 6, h - 6, r); g.arcTo(w - 6, h - 6, 6, h - 6, r); g.arcTo(6, h - 6, 6, 6, r); g.arcTo(6, 6, w - 6, 6, r); g.fill();
     g.strokeStyle = 'rgba(233,201,143,.75)'; g.lineWidth = 3; g.stroke();
-    g.fillStyle = '#f3e6cf'; g.font = '54px "Gowun Batang", "Nanum Myeongjo", serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#f3e6cf'; g.font = '700 54px "Gowun Batang", "Nanum Myeongjo", serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(text, w / 2, h / 2 + 3);
   });
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, color: 0xe6e6e6 }));
@@ -954,7 +957,7 @@ const demoApi = (() => {
     return { id: 'd' + Date.now() + Math.random().toString(36).slice(2, 6), createdAt: nowStr(), level: it.level || level, grade: it.grade ?? grade ?? '', ban: String(it.ban ?? '').trim().slice(0, 10), author: String(it.author || '').trim().slice(0, 30), message, status: status || (it.status === 'pending' ? 'pending' : 'approved'), source, photo: (Array.isArray(it.photos) ? it.photos : (it.photo ? [it.photo] : [])).slice(0, 4).join('|') };
   };
   return {
-    async list() { return load().wishes.filter(w => w.status === 'approved'); },
+    async list() { return load().wishes.filter(w => w.status === 'approved').map(w => Object.assign({}, w, { pendingPhoto: '' })); },
     async post(p) {
       const d = load();
       switch (p.action) {
@@ -967,9 +970,15 @@ const demoApi = (() => {
         case 'deleteSamples': { admin(p.password); const n = d.wishes.length; d.wishes = d.wishes.filter(x => x.source !== 'sample'); save(); return { ok: true, deleted: n - d.wishes.length }; }
         case 'setStatus': { admin(p.password); const w = d.wishes.find(x => String(x.id) === String(p.id)); if (w) w.status = p.status; save(); return { ok: true }; }
         case 'delete': admin(p.password); d.wishes = d.wishes.filter(x => String(x.id) !== String(p.id)); save(); return { ok: true };
-        case 'addPhotos': { admin(p.password); const w = d.wishes.find(x => String(x.id) === String(p.id)); if (!w) throw new Error('쪽지를 찾지 못했어요.');
-          const cur = String(w.photo || '').split('|').filter(Boolean); cur.push(...(p.photos || []).slice(0, 8 - cur.length)); w.photo = cur.join('|');
-          save(); return { ok: true, photo: w.photo }; }
+        case 'addPhotos': { const isAdmin = !!p.password; if (isAdmin) admin(p.password);
+          const w = d.wishes.find(x => String(x.id) === String(p.id)); if (!w) throw new Error('쪽지를 찾지 못했어요.');
+          const cur = String(w.photo || '').split('|').filter(Boolean), pend = String(w.pendingPhoto || '').split('|').filter(Boolean);
+          const add = (p.photos || []).slice(0, Math.max(0, 8 - cur.length - pend.length)); if (!add.length) throw new Error('이 쪽지에는 사진을 더 달 수 없어요. (최대 8장)');
+          if (isAdmin) w.photo = cur.concat(add).join('|'); else w.pendingPhoto = pend.concat(add).join('|');
+          save(); return { ok: true, pending: !isAdmin, added: add.length, photo: isAdmin ? w.photo : '' }; }
+        case 'approvePhotos': { admin(p.password); const w = d.wishes.find(x => String(x.id) === String(p.id)); if (!w) throw new Error('쪽지를 찾지 못했어요.');
+          w.photo = String(w.photo || '').split('|').concat(String(w.pendingPhoto || '').split('|')).filter(Boolean).slice(0, 8).join('|'); w.pendingPhoto = ''; save(); return { ok: true, photo: w.photo }; }
+        case 'rejectPhotos': { admin(p.password); const w = d.wishes.find(x => String(x.id) === String(p.id)); if (w) w.pendingPhoto = ''; save(); return { ok: true }; }
         case 'removePhoto': { admin(p.password); const w = d.wishes.find(x => String(x.id) === String(p.id)); if (!w) throw new Error('쪽지를 찾지 못했어요.');
           w.photo = String(w.photo || '').split('|').filter(x => x && x !== p.photoId).join('|'); save(); return { ok: true, photo: w.photo }; }
       }
@@ -1009,7 +1018,7 @@ function renderButtons() {
     const nm = document.createElement('span'); nm.textContent = lv.name;
     const ct = document.createElement('span'); ct.className = 'cnt'; ct.textContent = wishes[lv.key].length;
     b.append(dot, nm, ct);
-    b.onclick = () => openModal(lv.key);
+    b.onclick = () => focusOrnament(lv.key);
     levelsEl.appendChild(b);
   });
 }
@@ -1043,7 +1052,11 @@ function openModal(key, silent) {
   modal.classList.add('open');
   const o = ornaments[key]; if (o) o.pulse = 1;
 }
-function closeModal() { modal.classList.remove('open'); currentKey = null; }
+function closeModal() {
+  const wasOpen = modal.classList.contains('open');
+  modal.classList.remove('open'); currentKey = null;
+  if (zoomed && !FLY.active) flyTo(zoomed.pos, zoomed.tgt, wasOpen ? 1.0 : 0.01, () => { zoomed = null; controls.enabled = true; });
+}
 document.getElementById('closeBtn').onclick = closeModal;
 modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 const order = LEVELS.map(l => l.key);
@@ -1219,11 +1232,7 @@ function renderDetail(note) {
     </div>
     <div class="dadd">
       <label class="btn" for="dFile">📷 사진 추가하기</label><input id="dFile" type="file" accept="image/*" multiple hidden />
-      <span class="hint" style="margin:0">쪽지 하나에 최대 ${MAX_PER_WISH}장 · 사진을 누르면 크게 볼 수 있어요</span>
-      <div id="dPw" class="dpw" hidden>
-        <input id="dPwIn" type="password" inputmode="numeric" placeholder="관리자 비밀번호" />
-        <button class="btn ghost small" id="dPwGo">확인</button>
-      </div>
+      <span class="hint" style="margin:0">${admin ? '관리자: 바로 올라가요' : '관리자 승인 후 올라가요'} · 최대 ${MAX_PER_WISH}장 · 사진을 누르면 크게 볼 수 있어요</span>
       <div class="msg" id="dMsg"></div>
     </div>
     <div class="dphotos" data-photos>
@@ -1232,7 +1241,6 @@ function renderDetail(note) {
     `;
   if (note) say('dMsg', note);
   const input = document.getElementById('dFile');
-  let pending = null;
   const doAdd = async files => {
     say('dMsg', '사진 준비 중…');
     try {
@@ -1240,9 +1248,10 @@ function renderDetail(note) {
       if (room <= 0) throw new Error(`이 쪽지에는 사진을 더 달 수 없어요. (최대 ${MAX_PER_WISH}장)`);
       const list = []; for (const f of [...files].slice(0, room)) list.push(await shrinkImage(f));
       say('dMsg', `사진 ${list.length}장을 쪽지에 다는 중…`);
-      const r = await API.post({ action: 'addPhotos', password: W.adminPw, id: w.id, photos: list });
-      w.photo = r.photo; openModal(DT.key, true);
-      renderDetail(`✅ 사진 ${list.length}장을 이 쪽지에 달았어요.` + (files.length > room ? ` (최대 ${MAX_PER_WISH}장이라 나머지는 뺐어요)` : ''));
+      const r = await API.post(W.adminPw ? { action: 'addPhotos', password: W.adminPw, id: w.id, photos: list } : { action: 'addPhotos', id: w.id, photos: list });
+      const extra = files.length > room ? ` (최대 ${MAX_PER_WISH}장이라 나머지는 뺐어요)` : '';
+      if (r.pending) renderDetail(`🎁 사진 ${r.added || list.length}장이 접수되었어요! 관리자의 승인 이후에 사진이 올라갑니다!` + extra);
+      else { w.photo = r.photo; openModal(DT.key, true); renderDetail(`✅ 사진 ${list.length}장을 이 쪽지에 달았어요.` + extra); }
     } catch (e) {
       if (/비밀번호/.test(e.message)) { W.adminPw = ''; ss.set('wtAdmin', ''); }
       say('dMsg', e.message, true);
@@ -1250,16 +1259,8 @@ function renderDetail(note) {
   };
   input.onchange = () => {
     const fs = [...input.files]; input.value = ''; if (!fs.length) return;
-    if (!W.adminPw) { pending = fs; document.getElementById('dPw').hidden = false; say('dMsg', '사진을 달려면 관리자 비밀번호를 입력해 주세요.'); document.getElementById('dPwIn').focus(); return; }
     doAdd(fs);
   };
-  const pwGo = async () => {
-    const pw = document.getElementById('dPwIn').value.trim(); if (!pw) return;
-    try { await API.post({ action: 'verify', password: pw }); W.adminPw = pw; ss.set('wtAdmin', pw); document.getElementById('dPw').hidden = true; if (pending) doAdd(pending); }
-    catch (e) { say('dMsg', e.message, true); }
-  };
-  document.getElementById('dPwGo').onclick = pwGo;
-  document.getElementById('dPwIn').addEventListener('keydown', e => { if (e.key === 'Enter') pwGo(); });
   dBody.querySelectorAll('.dph-del').forEach(b => b.onclick = async e => {
     e.stopPropagation();
     if (!b.classList.contains('confirm')) { b.classList.add('confirm'); b.textContent = '지울까요?'; setTimeout(() => { if (b.isConnected) { b.classList.remove('confirm'); b.textContent = '✕'; } }, 3000); return; }
@@ -1579,13 +1580,14 @@ async function loadAdmin() {
 }
 function renderSheet() {
   const nP = W.all.filter(w => w.status === 'pending').length, nA = W.all.length - nP;
-  const chips = [['all', `전체 ${W.all.length}`], ['pending', `승인 대기 ${nP}`], ['approved', `승인됨 ${nA}`]];
-  document.getElementById('aChips').innerHTML = chips.map(([k, t]) => `<button class="chip ${W.filter === k ? 'on' : ''} ${k === 'pending' && nP ? 'alert' : ''}" data-k="${k}">${t}</button>`).join('');
+  const nPh = W.all.filter(w => photoList(w.pendingPhoto).length).length;
+  const chips = [['all', `전체 ${W.all.length}`], ['pending', `승인 대기 ${nP}`], ['photo', `사진 승인 대기 ${nPh}`], ['approved', `승인됨 ${nA}`]];
+  document.getElementById('aChips').innerHTML = chips.map(([k, t]) => `<button class="chip ${W.filter === k ? 'on' : ''} ${(k === 'pending' && nP) || (k === 'photo' && nPh) ? 'alert' : ''}" data-k="${k}">${t}</button>`).join('');
   document.getElementById('aChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { W.filter = b.dataset.k; renderSheet(); });
-  const rows = W.all.filter(w => W.filter === 'all' || w.status === W.filter);
+  const rows = W.all.filter(w => W.filter === 'all' || (W.filter === 'photo' ? photoList(w.pendingPhoto).length : w.status === W.filter));
   const body = document.getElementById('aBody');
   body.innerHTML = rows.length ? rows.map((w, i) => `
-    <tr class="${w.status === 'pending' ? 'pending' : ''}">
+    <tr class="${w.status === 'pending' || photoList(w.pendingPhoto).length ? 'pending' : ''}">
       <td class="rn">${i + 1}</td>
       <td>${w.status === 'pending' ? '<span class="pill p">승인 대기</span>' : '<span class="pill a">승인됨</span>'}</td>
       <td class="nw">${esc(LV[w.level] ? LV[w.level].name : w.level)}</td>
@@ -1593,7 +1595,10 @@ function renderSheet() {
       <td class="nw">${esc(banLabel(w.ban))}</td>
       <td class="nw">${esc(w.author) || '<span class="dim">익명</span>'}</td>
       <td class="m">${esc(w.message)}</td>
-      <td><div class="sthumbs" data-photos>${photoList(w.photo).map(ph => `<img class="sthumb" src="${esc(photoSrc(ph))}" alt="" data-full="${esc(photoSrc(ph, true))}" />`).join('')}</div></td>
+      <td><div class="sthumbs" data-photos>${photoList(w.photo).map(ph => `<img class="sthumb" src="${esc(photoSrc(ph))}" alt="" data-full="${esc(photoSrc(ph, true))}" />`).join('')}</div>
+        ${photoList(w.pendingPhoto).length ? `<div class="ppend"><span class="pill p">사진 승인 대기 ${photoList(w.pendingPhoto).length}</span>
+          <div class="sthumbs" data-photos>${photoList(w.pendingPhoto).map(ph => `<img class="sthumb" src="${esc(photoSrc(ph))}" alt="" data-full="${esc(photoSrc(ph, true))}" />`).join('')}</div>
+          <button class="sbtn ok" data-act="photoOk" data-id="${esc(w.id)}">사진 승인</button><button class="sbtn" data-act="photoNo" data-id="${esc(w.id)}">사진 거절</button></div>` : ''}</td>
       <td class="nw dim">${w.source === 'basic' ? '기본' : w.source === 'admin' ? '관리자' : w.source === 'sample' ? '예시' : '시트'}</td>
       <td class="nw dim">${esc(String(w.createdAt || '').slice(5))}</td>
       <td class="nw">${w.status === 'pending'
@@ -1611,12 +1616,41 @@ async function sheetAction(b) {
   }
   b.disabled = true; W.armed = null;
   try {
-    if (act === 'delete') await API.post({ action: 'delete', password: W.adminPw, id });
-    else await API.post({ action: 'setStatus', password: W.adminPw, id, status: act === 'approve' ? 'approved' : 'pending' });
     const w = W.all.find(x => String(x.id) === id);
-    if (act === 'delete') W.all = W.all.filter(x => String(x.id) !== id); else if (w) w.status = act === 'approve' ? 'approved' : 'pending';
+    if (act === 'photoOk') { const r = await API.post({ action: 'approvePhotos', password: W.adminPw, id }); if (w) { w.photo = r.photo; w.pendingPhoto = ''; } }
+    else if (act === 'photoNo') { await API.post({ action: 'rejectPhotos', password: W.adminPw, id }); if (w) w.pendingPhoto = ''; }
+    else if (act === 'delete') { await API.post({ action: 'delete', password: W.adminPw, id }); W.all = W.all.filter(x => String(x.id) !== id); }
+    else { await API.post({ action: 'setStatus', password: W.adminPw, id, status: act === 'approve' ? 'approved' : 'pending' }); if (w) w.status = act === 'approve' ? 'approved' : 'pending'; }
     renderSheet(); loadWishes();
   } catch (e) { say('aListMsg', e.message, true); b.disabled = false; }
+}
+
+// ---------- 오너먼트로 다가가기 (확대 → 쪽지) ----------
+const FLY = { active: false };
+let zoomed = null;   // 다가가기 전 카메라 자리 (돌아올 때 사용)
+function flyTo(pos, tgt, dur, after) {
+  const c = camera.position;
+  FLY.a0 = Math.atan2(c.z, c.x); FLY.r0 = Math.hypot(c.x, c.z); FLY.y0 = c.y;
+  let a1 = Math.atan2(pos.z, pos.x), da = a1 - FLY.a0;
+  while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
+  FLY.da = da; FLY.r1 = Math.hypot(pos.x, pos.z); FLY.y1 = pos.y;
+  FLY.fromTgt = controls.target.clone(); FLY.toTgt = tgt.clone();
+  FLY.t0 = clock.elapsedTime; FLY.dur = dur; FLY.after = after; FLY.active = true; controls.enabled = false;
+}
+function focusOrnament(key) {
+  if (FLY.active) return;
+  const o = ornaments[key];
+  if (!o || modal.classList.contains('open')) { openModal(key); return; }
+  setMode('view');
+  if (!zoomed) zoomed = { pos: camera.position.clone(), tgt: controls.target.clone() };
+  spinVel = 0; o.pulse = 1;
+  const p = new THREE.Vector3(); o.holder.getWorldPosition(p);
+  const out = new THREE.Vector3(p.x, 0, p.z);
+  if (out.lengthSq() < 0.01) out.set(camera.position.x, 0, camera.position.z);   // 꼭대기 별
+  out.normalize();
+  const dist = key === 'principal' ? 3.4 : 2.5;
+  const to = new THREE.Vector3(p.x + out.x * dist, p.y + (key === 'principal' ? 0.1 : 0.35), p.z + out.z * dist);
+  flyTo(to, p, 1.15, () => openModal(key));
 }
 
 // ---------- 클릭 / 호버 ----------
@@ -1641,7 +1675,7 @@ window.addEventListener('keydown', e => {
 renderer.domElement.addEventListener('pointerup', e => {
   if (!downAt) return;
   const isClick = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 10 && performance.now() - downAt.t < 600;
-  if (isClick) { const k = pick(e); if (k) openModal(k); }
+  if (isClick) { const k = pick(e); if (k) focusOrnament(k); }
   downAt = null;
 });
 renderer.domElement.addEventListener('pointermove', e => {
@@ -1671,7 +1705,7 @@ spinBtn.onclick = () => {
 const clock = new THREE.Clock();
 function animate() {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
-  const paused = modal.classList.contains('open') || wModal.classList.contains('open') || !spinning;
+  const paused = modal.classList.contains('open') || wModal.classList.contains('open') || !spinning || FLY.active || !!zoomed;
   spinVel += ((paused ? 0 : 0.12) - spinVel) * 0.04;     // 트리 자전 (부드럽게 멈추고 출발)
   tree.rotation.y += dt * spinVel;
   // 키보드 공전
@@ -1722,7 +1756,15 @@ function animate() {
   bokeh.forEach(b => { b.s.position.x = b.base.x + Math.sin(t * b.sp + b.ph) * 0.25; b.s.position.y = b.base.y + Math.cos(t * b.sp * 0.8 + b.ph) * 0.18; });
 
   finish.uniforms.uTime.value = t;
-  controls.update();
+  if (FLY.active) {
+    const k = Math.min(1, (t - FLY.t0) / FLY.dur), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    // 트리 기둥을 중심으로 돌아서 이동 (트리를 뚫고 지나가지 않게)
+    const a = FLY.a0 + FLY.da * e, r = FLY.r0 + (FLY.r1 - FLY.r0) * e, y = FLY.y0 + (FLY.y1 - FLY.y0) * e;
+    camera.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
+    controls.target.lerpVectors(FLY.fromTgt, FLY.toTgt, e);
+    camera.lookAt(controls.target);
+    if (k >= 1) { FLY.active = false; const f = FLY.after; FLY.after = null; if (f) f(); }
+  } else if (!zoomed) controls.update();
   composer.render();
   requestAnimationFrame(animate);
 }
@@ -1741,7 +1783,7 @@ setInterval(loadWishes, Math.max(15, CFG.REFRESH_SECONDS || 60) * 1000);
 const relabel = () => Object.entries(ornaments).forEach(([k, o]) => {
   const fresh = makeLabel(LV[k].name); o.label.material.map.dispose(); o.label.material.map = fresh.material.map; o.label.material.needsUpdate = true;
 });
-if (document.fonts) document.fonts.load('54px "Gowun Batang"').then(relabel).catch(() => {});
+if (document.fonts) document.fonts.load('700 54px "Gowun Batang"').then(relabel).catch(() => {});
 animate();
 setTimeout(() => document.getElementById('loader').classList.add('hide'), 600);
 </script>
