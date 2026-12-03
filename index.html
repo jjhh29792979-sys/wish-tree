@@ -421,7 +421,29 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
-const CFG = window.WISH_CONFIG;
+// config.js가 없거나 늦게 와도 멈추지 않도록 기본 설정을 둠 (config.js 값이 있으면 그쪽이 우선)
+const DEFAULT_CFG = {
+  APPS_SCRIPT_URL: '', SITE_URL: '', REFRESH_SECONDS: 60, TITLE: '우리 학교 소원 트리',
+  LEVELS: [
+    { key: 'principal', name: '교장선생님', ornament: '트리 꼭대기 별', emoji: '⭐', color: '#ffd54a' },
+    { key: 'staff',     name: '교직원',     ornament: '황금 랜턴',     emoji: '🏮', color: '#ffb347' },
+    { key: 'major',     name: '전공과',     ornament: '선물 상자',     emoji: '🎁', color: '#ff6b6b' },
+    { key: 'deaf',      name: '청각',       ornament: '황금 종',       emoji: '🔔', color: '#f4c430' },
+    { key: 'high',      name: '고등',       ornament: '지팡이 사탕',   emoji: '🍬', color: '#ff8fa3' },
+    { key: 'middle',    name: '중등',       ornament: '진저브레드 쿠키', emoji: '🍪', color: '#d08c4a' },
+    { key: 'elem',      name: '초등',       ornament: '빨간 방울 볼',  emoji: '🔴', color: '#e63946' },
+    { key: 'kinder',    name: '유치원',     ornament: '눈사람 볼',     emoji: '⛄', color: '#9fd8ef' }
+  ],
+  LEVEL_ORDER: ['kinder', 'elem', 'middle', 'high', 'deaf', 'major', 'staff', 'principal'],
+  GRADES: {
+    kinder: ['3세반', '4세반', '5세반'], elem: ['1학년', '2학년', '3학년', '4학년', '5학년', '6학년'],
+    middle: ['1학년', '2학년', '3학년'], high: ['1학년', '2학년', '3학년'], deaf: ['유치원', '초등', '중등', '고등'],
+    major: ['1학년', '2학년'], staff: [], principal: []
+  }
+};
+const CFG = Object.assign({}, DEFAULT_CFG, window.WISH_CONFIG || {});
+if (!Array.isArray(CFG.LEVELS) || !CFG.LEVELS.length) CFG.LEVELS = DEFAULT_CFG.LEVELS;
+if (!window.WISH_CONFIG) console.warn('config.js를 찾지 못해 기본 설정(체험 모드)으로 실행합니다.');
 const LEVELS = CFG.LEVELS;
 const LV = Object.fromEntries(LEVELS.map(l => [l.key, l]));
 const TITLE = CFG.TITLE || '우리 학교 소원 트리';
