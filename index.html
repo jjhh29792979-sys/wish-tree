@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>우리 학교 소원 트리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=Gowun+Batang:wght@400;700&family=Gaegu:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  /* VOICE: 조용하고 따뜻한 겨울밤 — 시네마틱 코지
+     IDEA: 불 꺼진 거실, 트리 전구만 켜 둔 크리스마스 밤
+     PICTURE: 전구 수천 개가 번지는 플로킹 트리, 전경의 보케
+     COLOUR: 거의 검은 갈색 + 전구의 호박빛 + 오너먼트의 빨강·금
+     TYPE: Cormorant Garamond(영문), Gowun Batang(한글 세리프), 카드는 Gaegu */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0806; }
+  body {
+    font-family: 'Gowun Batang', 'Nanum Myeongjo', serif;
+    color: #f3e6cf; -webkit-tap-highlight-color: transparent; user-select: none;
+  }
+  #scene { position: fixed; inset: 0; }
+  canvas { display: block; touch-action: none; }
+
+  /* 로딩 */
+  #loader {
+    position: fixed; inset: 0; z-index: 50; background: #0b0806; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px; transition: opacity 1.4s ease;
+  }
+  #loader .en { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 28px; color: #e9c98f; }
+  #loader .bar { width: 160px; height: 1px; background: rgba(233,201,143,.2); overflow: hidden; }
+  #loader .bar i { display: block; height: 100%; width: 40%; background: #e9c98f; animation: load 1.4s ease-in-out infinite; }
+  @keyframes load { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+  #loader.hide { opacity: 0; pointer-events: none; }
+
+  /* 상단 문구 */
+  .title {
+    position: fixed; top: clamp(18px, 4vh, 40px); left: 50%; transform: translateX(-50%);
+    text-align: center; pointer-events: none; width: 92%;
+    text-shadow: 0 2px 18px rgba(0,0,0,.8);
+    opacity: 0; animation: rise 2.4s 1.2s ease forwards;
+  }
+  .title .en { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(17px, 2.2vw, 24px); color: #e9c98f; letter-spacing: .5px; }
+  .title h1 { font-weight: 400; font-size: clamp(26px, 3.6vw, 42px); line-height: 1.15; margin-top: 4px; letter-spacing: 1px; }
+  .caption {
+    position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); text-align: center; width: 92%;
+    font-size: clamp(14px, 1.6vw, 17px); color: rgba(243,230,207,.75); pointer-events: none;
+    text-shadow: 0 2px 12px rgba(0,0,0,.9); opacity: 0; animation: rise 2.4s 2s ease forwards;
+  }
+  @keyframes rise { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+  /* 우측 상단 버튼 */
+  .top-btns { position: fixed; top: 16px; right: 16px; display: flex; gap: 8px; z-index: 5; }
+  .icon-btn {
+    width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(233,201,143,.45);
+    background: rgba(20,14,10,.5); color: #f3e6cf; font-size: 17px; cursor: pointer; backdrop-filter: blur(8px);
+    display: grid; place-items: center; transition: background .2s;
+  }
+  .icon-btn:hover, .icon-btn:focus-visible { background: rgba(80,55,30,.6); outline: none; }
+  .icon-btn svg { width: 20px; height: 20px; fill: none; stroke: #f3e6cf; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  .status {
+    position: fixed; left: 16px; top: 16px; font-size: 13px; color: rgba(243,230,207,.7);
+    padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(233,201,143,.25); background: rgba(20,14,10,.45);
+    z-index: 5; max-width: 46vw; transition: opacity 1s;
+  }
+
+  /* 하단 학교급 버튼 */
+  .levels {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; width: 96%; z-index: 4;
+  }
+  .lv-btn {
+    display: flex; align-items: center; gap: 7px; padding: 9px 15px; border-radius: 999px;
+    border: 1px solid rgba(233,201,143,.4); background: rgba(20,14,10,.55); color: #f3e6cf;
+    font-family: inherit; font-size: clamp(14px, 1.6vw, 16px); cursor: pointer; backdrop-filter: blur(8px);
+    transition: background .2s, border-color .2s, transform .2s;
+  }
+  .lv-btn:hover, .lv-btn:focus-visible { background: rgba(90,60,30,.65); border-color: #e9c98f; transform: translateY(-2px); outline: none; }
+  .lv-btn .dot { width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
+  .lv-btn .cnt { font-family: 'Cormorant Garamond', serif; font-size: 1.05em; color: #e9c98f; }
+
+  /* 소원 카드 모달 */
+  .modal {
+    position: fixed; inset: 0; background: radial-gradient(ellipse at center, rgba(20,12,6,.55), rgba(5,3,2,.88));
+    display: none; align-items: center; justify-content: center; z-index: 10; padding: 16px; backdrop-filter: blur(3px);
+  }
+  .modal.open { display: flex; animation: fade .4s ease; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  .panel {
+    width: min(1040px, 100%); max-height: 88vh; display: flex; flex-direction: column;
+    background: linear-gradient(170deg, #1e1510, #120c08); border: 1px solid rgba(233,201,143,.35);
+    border-radius: 6px; box-shadow: 0 30px 80px rgba(0,0,0,.7), inset 0 0 0 6px rgba(233,201,143,.06); overflow: hidden;
+    animation: up .5s cubic-bezier(.2,.9,.3,1);
+  }
+  @keyframes up { from { transform: translateY(18px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .panel-head { display: flex; align-items: center; gap: 14px; padding: 20px 24px 16px; border-bottom: 1px solid rgba(233,201,143,.18); }
+  .panel-head .badge { width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(233,201,143,.5); display: grid; place-items: center; font-size: 22px; }
+  .panel-head .en { font-family: 'Cormorant Garamond', serif; font-style: italic; color: #e9c98f; font-size: 16px; }
+  .panel-head h2 { font-weight: 400; font-size: clamp(22px, 3vw, 30px); }
+  .panel-head .sp { flex: 1; }
+  .nav-btn, .close-btn {
+    width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(233,201,143,.45); background: transparent;
+    color: #f3e6cf; font-size: 18px; cursor: pointer; font-family: inherit;
+  }
+  .nav-btn:hover, .close-btn:hover { background: rgba(233,201,143,.12); }
+  .cards { padding: 26px 24px 30px; overflow-y: auto; display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  .card {
+    position: relative; padding: 30px 20px 18px; min-height: 160px; color: #3b2a1a;
+    background:
+      radial-gradient(circle at 50% 14px, #120c08 0 5px, transparent 6px),
+      linear-gradient(175deg, #fbf3e2, #efe0c2);
+    border-radius: 3px; box-shadow: 0 12px 26px rgba(0,0,0,.45);
+    font-family: 'Gaegu', cursive; display: flex; flex-direction: column; justify-content: space-between;
+    animation: hang .6s ease both; transform-origin: 50% 0;
+  }
+  .card::before { /* 끈 */
+    content: ''; position: absolute; top: -26px; left: 50%; width: 1px; height: 36px; background: rgba(233,201,143,.7);
+  }
+  .card .tag { position: absolute; top: 8px; right: 12px; width: 14px; height: 14px; border-radius: 50%; opacity: .85; }
+  @keyframes hang { 0% { opacity: 0; transform: rotate(-6deg) translateY(-10px); } 60% { transform: rotate(2deg); } 100% { opacity: 1; transform: rotate(var(--r, 0deg)); } }
+  .card .msg { font-size: clamp(21px, 2.4vw, 25px); line-height: 1.38; font-weight: 700; word-break: keep-all; white-space: pre-wrap; }
+  .card .author { margin-top: 14px; text-align: right; font-size: 19px; opacity: .75; }
+  .empty { padding: 60px 20px; text-align: center; font-size: 20px; color: rgba(243,230,207,.6); grid-column: 1 / -1; }
+
+  /* 첫 화면: 왼쪽 선택 상자 */
+  .home {
+    position: fixed; left: clamp(20px, 7vw, 120px); top: 50%; transform: translateY(-50%); z-index: 6;
+    display: flex; flex-direction: column; gap: 10px; width: min(270px, 80vw);
+    opacity: 0; animation: fadeIn 1.6s 1.6s ease forwards;
+  }
+  @keyframes fadeIn { to { opacity: 1; } }
+  .home-hint { font-family: 'Cormorant Garamond', serif; font-style: italic; color: #e9c98f; font-size: 15px; padding-left: 4px; }
+  .choice {
+    display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 12px;
+    border: 1px solid rgba(233,201,143,.45); background: rgba(20,14,10,.62); backdrop-filter: blur(10px);
+    color: #f3e6cf; font-family: inherit; font-size: clamp(15px, 1.4vw, 17px); cursor: pointer; text-align: left;
+    transition: background .2s, border-color .2s, transform .2s;
+  }
+  .choice:hover, .choice:focus-visible { background: rgba(90,60,30,.7); border-color: #e9c98f; transform: translateX(4px); outline: none; }
+  .choice .box { width: 21px; height: 21px; border-radius: 5px; border: 1.5px solid #e9c98f; display: grid; place-items: center; flex: none; }
+  .choice .box::after { content: '✓'; color: #e9c98f; font-size: 14px; opacity: 0; transition: opacity .2s; }
+  .choice:hover .box::after, .choice:focus-visible .box::after { opacity: 1; }
+  .choice small { display: block; font-size: 12px; color: rgba(243,230,207,.62); margin-top: 4px; }
+  body.mode-home .levels, body.mode-home .back-btn { display: none; }
+  body:not(.mode-home) .home { display: none; }
+  .back-btn {
+    position: fixed; left: 16px; top: 16px; z-index: 6; padding: 10px 16px; border-radius: 999px;
+    border: 1px solid rgba(233,201,143,.45); background: rgba(20,14,10,.55); color: #f3e6cf; font-family: inherit; font-size: 15px;
+    cursor: pointer; backdrop-filter: blur(8px);
+  }
+  .back-btn:hover { background: rgba(90,60,30,.65); }
+  body:not(.mode-home) .status { top: 68px; }
+
+  /* 소원 쓰기 창 */
+  .wpanel { width: min(720px, 100%); }
+  .wpanel.wide { width: min(1240px, 100%); max-height: 92vh; }
+  .wbody { padding: 22px 24px 26px; overflow-y: auto; }
+  .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+  .tab { flex: 1; padding: 12px 10px; border-radius: 10px; border: 1px solid rgba(233,201,143,.3); background: transparent; color: #f3e6cf; font-family: inherit; font-size: 17px; cursor: pointer; }
+  .tab small { display: block; font-size: 12.5px; opacity: .6; margin-top: 3px; }
+  .tab.on { background: rgba(233,201,143,.15); border-color: #e9c98f; }
+  .lead { font-size: 18px; margin-bottom: 14px; }
+  .pwbox { max-width: 380px; margin: 10px auto; }
+  .hint { margin-top: 12px; font-size: 14px; color: rgba(243,230,207,.6); }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 15px; color: #e9c98f; margin-bottom: 6px; }
+  .opt { font-size: 13px; color: rgba(243,230,207,.55); font-weight: 400; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 12px 14px; font-family: inherit; font-size: 17px; color: #f3e6cf;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(233,201,143,.3); border-radius: 10px;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: #e9c98f; background: rgba(255,255,255,.08); }
+  .field select { background: #fff; color: #2b2118; border-color: #e9c98f; }
+  .field select:focus { background: #fff; }
+  .field select option { color: #2b2118; background: #fff; }
+  .field textarea { min-height: 140px; resize: vertical; line-height: 1.45; font-family: 'Gaegu', cursive; font-size: 22px; }
+  .count { text-align: right; font-size: 13px; color: rgba(243,230,207,.5); margin-top: 4px; }
+  .row2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; }
+  .row3 { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr) minmax(0,.7fr); gap: 10px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+  .actions.center { justify-content: center; margin-top: 22px; }
+  .btn { padding: 13px 22px; border-radius: 10px; border: none; background: #a8121b; color: #fff; font-family: inherit; font-size: 17px; cursor: pointer; }
+  .btn:hover { background: #c01822; }
+  .btn.ghost { background: transparent; border: 1px solid rgba(233,201,143,.45); color: #f3e6cf; }
+  .btn.ghost:hover { background: rgba(233,201,143,.12); }
+  .btn.small { padding: 8px 14px; font-size: 14px; }
+  .btn:disabled { opacity: .5; cursor: wait; }
+  .msg { min-height: 22px; margin-top: 10px; font-size: 15px; }
+  .msg.err { color: #ff9a8a; } .msg.ok { color: #a8e6b8; }
+  .done { text-align: center; padding: 34px 10px 20px; }
+  .done .big { font-size: 64px; animation: up .6s ease; }
+  .done h3 { font-weight: 400; font-size: 27px; margin: 12px 0 8px; }
+  .done p { color: #e9c98f; font-size: 21px; }
+
+  /* 관리자 */
+  .admin-grid { display: grid; grid-template-columns: 330px minmax(0,1fr); gap: 24px; }
+  .admin-grid > section { min-width: 0; }
+  .admin-grid.bulk { grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); }
+  .wbody { overflow-x: hidden; }
+  .admin-form h4, .admin-list h4 { font-weight: 400; font-size: 19px; margin-bottom: 12px; }
+  .admin-form .field textarea { min-height: 110px; }
+  .mini-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .mt { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(233,201,143,.35); background: transparent; color: #f3e6cf; font-family: inherit; font-size: 14px; cursor: pointer; }
+  .mt.on { background: rgba(233,201,143,.18); border-color: #e9c98f; }
+  #aOut { margin-top: 18px; }
+  .brows { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; max-height: 46vh; overflow-y: auto; padding-right: 2px; }
+  .brow { border: 1px solid rgba(233,201,143,.3); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; background: rgba(255,255,255,.03); }
+  .brow-top { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr) 34px; gap: 6px; }
+  .brow select { background: #fff; color: #2b2118; border: 1px solid #e9c98f; border-radius: 8px; padding: 7px 8px; font-family: inherit; font-size: 15px; }
+  .brow input, .brow textarea { width: 100%; padding: 8px 10px; font-family: inherit; font-size: 15px; color: #f3e6cf; background: rgba(255,255,255,.05); border: 1px solid rgba(233,201,143,.3); border-radius: 8px; }
+  .brow textarea { font-family: 'Gaegu', cursive; font-size: 18px; resize: vertical; }
+  .bx { border: 1px solid rgba(233,201,143,.35); background: transparent; color: #f3e6cf; border-radius: 8px; cursor: pointer; }
+  .xsteps { margin: 0 0 12px 18px; font-size: 14px; line-height: 1.6; color: rgba(243,230,207,.8); }
+  .xsteps b { color: #e9c98f; font-weight: 400; }
+  a.btn, label.btn { display: inline-flex; align-items: center; text-decoration: none; }
+  .drop { margin-top: 10px; padding: 16px; border: 1.5px dashed rgba(233,201,143,.4); border-radius: 10px; text-align: center; font-size: 14px; color: rgba(243,230,207,.6); }
+  .drop.on { background: rgba(233,201,143,.12); border-color: #e9c98f; }
+  .xsum { margin: 12px 0 6px; font-size: 14px; } .xsum b { color: #a8e6b8; font-weight: 600; } .xsum .bad { color: #ffb4a6; }
+  .xwrap { max-height: 34vh; }
+  .sheet tr.bad td { background: #ffe1dc; } .sheet .why { color: #a8121b; font-size: 12.5px; margin-top: 3px; }
+  .sample-box { margin-top: 22px; padding-top: 14px; border-top: 1px solid rgba(233,201,143,.2); }
+  .sample-box h5 { font-weight: 400; font-size: 15px; color: #e9c98f; margin-bottom: 4px; }
+  .btn.ghost.confirm { background: #a8121b; border-color: #a8121b; color: #fff; }
+  .list-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
+  .chip { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(233,201,143,.35); background: transparent; color: #f3e6cf; font-family: inherit; font-size: 14px; cursor: pointer; }
+  .chip.on { background: rgba(233,201,143,.2); border-color: #e9c98f; }
+  .chip.alert { border-color: #ffcc66; color: #ffd98a; }
+  .sheet-wrap { overflow: auto; max-height: 60vh; border: 1px solid rgba(233,201,143,.3); border-radius: 6px; background: #fbf7ef; }
+  table.sheet { width: 100%; border-collapse: collapse; font-size: 14.5px; font-family: system-ui, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; color: #2b2118; }
+  .sheet th { position: sticky; top: 0; z-index: 1; background: #e9dcc3; text-align: left; padding: 8px 10px; border: 1px solid #d6c7aa; font-weight: 600; white-space: nowrap; }
+  .sheet td { padding: 7px 10px; border: 1px solid #e6dcc9; vertical-align: top; }
+  .sheet td.m { white-space: pre-wrap; word-break: keep-all; min-width: 180px; }
+  .sheet td.nw { white-space: nowrap; }
+  .sheet tr.pending td { background: #fff3d1; }
+  .sheet .rn { color: #9a8a70; text-align: right; background: #f1e8d8; width: 34px; }
+  .sheet .dim { color: #8f8270; }
+  .sheet .loading { text-align: center; color: #8f8270; padding: 28px; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12.5px; white-space: nowrap; }
+  .pill.p { background: #ffd98a; color: #6a4a00; } .pill.a { background: #cdebd3; color: #1d5a32; }
+  .sbtn { padding: 5px 10px; border-radius: 6px; border: 1px solid #c9b48c; background: #fff; color: #2b2118; font-size: 13px; cursor: pointer; margin: 1px 2px; white-space: nowrap; font-family: inherit; }
+  .sbtn.ok { background: #1d5a32; color: #fff; border-color: #1d5a32; }
+  .sbtn.del.confirm { background: #a8121b; color: #fff; border-color: #a8121b; }
+  @media (max-width: 900px) { .admin-grid { grid-template-columns: minmax(0,1fr); } .sheet-wrap { max-height: 52vh; } }
+
+  @media (max-width: 600px) {
+    .levels { gap: 6px; bottom: 10px; }
+    .lv-btn { padding: 7px 11px; }
+    .caption { display: none; }
+    .title { top: 70px; }
+    .status { display: none; }
+    .home { left: 50%; top: auto; bottom: 22px; transform: translateX(-50%); gap: 10px; }
+    .home-hint { display: none; }
+    .choice { padding: 10px 13px; }
+    .home { width: min(300px, 86vw); }
+    .row2 { grid-template-columns: 1fr; gap: 0; }
+    .row3 { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 0 10px; }
+    .row3 > .field:first-child { grid-column: 1 / -1; }
+    .wbody { padding: 18px 14px 22px; }
+    .nav-btn { display: none; }
+    .cards { padding: 22px 14px; gap: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .card, .title, .caption, .panel { animation: none; opacity: 1; } }
+</style>
+<script src="config.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+  <div id="loader"><div class="en">Merry Christmas</div><div class="bar"><i></i></div></div>
+  <div id="scene"></div>
+
+  <div class="title">
+    <div class="en">Merry Christmas</div>
+    <h1 id="pageTitle">우리 학교 소원 트리</h1>
+  </div>
+  
+  <div class="status" id="status">소원을 불러오는 중…</div>
+
+  <div class="top-btns">
+    <button class="icon-btn" id="musicBtn" title="배경음악" aria-label="배경음악 켜기">
+      <svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+    </button>
+    <button class="icon-btn" id="spinBtn" title="회전 멈춤/재생" aria-label="회전 멈춤">
+      <svg viewBox="0 0 24 24" id="spinIcon"><path d="M9 5v14M15 5v14"/></svg>
+    </button>
+  </div>
+
+  <div class="levels" id="levels"></div>
+
+  <div class="home" id="home">
+    <div class="home-hint">What would you like to do?</div>
+    <button class="choice" id="goView"><span class="box"></span><span>크리스마스 소원 확인하기<small>오너먼트나 아래 분류표를 눌러 소원을 읽어요</small></span></button>
+    <button class="choice" id="goWrite"><span class="box"></span><span>크리스마스 소원 쓰기<small>비밀번호를 입력하고 나의 소원을 적어요</small></span></button>
+  </div>
+  <button class="back-btn" id="backBtn">‹ 처음으로</button>
+
+  <div class="modal" id="writeModal" role="dialog" aria-modal="true">
+    <div class="panel wpanel" id="wPanel">
+      <div class="panel-head">
+        <span class="badge">✍️</span>
+        <div><div class="en">Write a Christmas wish</div><h2 id="wTitle">크리스마스 소원 쓰기</h2></div>
+        <span class="sp"></span>
+        <button class="close-btn" id="wClose" aria-label="닫기">✕</button>
+      </div>
+      <div class="wbody" id="wBody"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true">
+    <div class="panel">
+      <div class="panel-head">
+        <span class="badge" id="mEmoji">⭐</span>
+        <div>
+          <div class="en" id="mSub">Wishes</div>
+          <h2 id="mTitle">교장선생님의 소원</h2>
+        </div>
+        <span class="sp"></span>
+        <button class="nav-btn" id="prevBtn" aria-label="이전 학교급">‹</button>
+        <button class="nav-btn" id="nextBtn" aria-label="다음 학교급">›</button>
+        <button class="close-btn" id="closeBtn" aria-label="닫기">✕</button>
+      </div>
+      <div class="cards" id="cards"></div>
+    </div>
+  </div>
+
+  <audio id="bgm" src="music.mp3" loop preload="auto"></audio>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const CFG = window.WISH_CONFIG;
+const LEVELS = CFG.LEVELS;
+const LV = Object.fromEntries(LEVELS.map(l => [l.key, l]));
+const TITLE = CFG.TITLE || '우리 학교 소원 트리';
+document.getElementById('pageTitle').textContent = TITLE;
+document.title = TITLE;
+
+// ---------- 기기 성능 ----------
+const LOW = (navigator.hardwareConcurrency || 4) <= 4 || /Android|iPhone|iPad|CrOS/i.test(navigator.userAgent);
+const Q = LOW ? { sprig: 3800, flock: 1400, bulbs: 750, bloomScale: 0.5, dust: 160 }
+              : { sprig: 8500, flock: 3000, bulbs: 1500, bloomScale: 0.75, dust: 320 };
+
+// ---------- 렌더러 / 장면 ----------
+const container = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, LOW ? 1 : 1.75));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.95;
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x070504);
+scene.fog = new THREE.FogExp2(0x0b0705, 0.035);
+const envTex = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 80);
+scene.add(camera);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enablePan = false; controls.enableDamping = true; controls.dampingFactor = 0.06;
+controls.minDistance = 7; controls.maxDistance = 20; controls.minPolarAngle = 0.9; controls.maxPolarAngle = 1.56;
+controls.rotateSpeed = 0.55; controls.dampingFactor = 0.045;   // 손을 떼도 관성으로 부드럽게 미끄러짐
+function fitCamera() {
+  const a = window.innerWidth / window.innerHeight;
+  const dist = a < 0.8 ? 20 : a < 1.2 ? 16 : 13.8;
+  controls.target.set(0, a < 0.8 ? 3.9 : 4.25, 0);
+  camera.position.set(0, 3.0, dist);
+  // 위아래 각도는 고정, 좌우(360°)로만 돌 수 있게
+  const pol = Math.acos((camera.position.y - controls.target.y) / camera.position.distanceTo(controls.target));
+  controls.minPolarAngle = controls.maxPolarAngle = pol;
+  controls.update();
+}
+fitCamera();
+
+// ---------- 빛: 트리 자체가 광원인 어두운 방 ----------
+scene.add(new THREE.HemisphereLight(0x3a4a66, 0x1a0f08, 0.22));
+const treeGlow = new THREE.PointLight(0xffbf80, 9, 14, 1.6); treeGlow.position.set(0, 3.0, 1.4); scene.add(treeGlow);
+const frontWarm = new THREE.PointLight(0xffb36b, 5, 10, 2); frontWarm.position.set(0, 1.6, 4.5); scene.add(frontWarm);
+const rimLight = new THREE.DirectionalLight(0x8fb4ff, 0.35); rimLight.position.set(-8, 7, -6); scene.add(rimLight);
+const fill = new THREE.DirectionalLight(0xc9d6e8, 0.45); camera.add(fill); fill.position.set(2, 3, 2); fill.target.position.set(0, 0, -10); camera.add(fill.target);
+
+// ---------- 도우미 ----------
+const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0, ...o });
+const shiny = o => new THREE.MeshPhysicalMaterial({ envMap: envTex, envMapIntensity: 1.2, ...o });
+const GOLD = shiny({ color: 0xe0b45a, metalness: 1, roughness: 0.22, emissive: 0x2a1600, emissiveIntensity: 0.6 });
+const WHITE = std(0xe8e4dc, { roughness: 0.9 });
+const BLACK = std(0x141010, { roughness: 0.5 });
+function canvasTex(w, h, draw, srgb = true) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+const softTex = canvasTex(128, 128, (g, w, h) => {
+  const gr = g.createRadialGradient(w/2, h/2, 0, w/2, h/2, w/2);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.3, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+});
+const bokehTex = canvasTex(128, 128, (g, w, h) => {   // 렌즈 보케: 가장자리가 살짝 밝은 원
+  const gr = g.createRadialGradient(w/2, h/2, w*0.05, w/2, h/2, w*0.48);
+  gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(0.82, 'rgba(255,255,255,.7)'); gr.addColorStop(0.92, 'rgba(255,255,255,.95)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.beginPath(); g.arc(w/2, h/2, w*0.48, 0, Math.PI*2); g.fill();
+});
+function glow(color, size, opacity = 1) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTex, color, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending }));
+  s.scale.set(size, size, 1); return s;
+}
+const rand = (a, b) => a + Math.random() * (b - a);
+
+// ---------- 방: 벽, 바닥 ----------
+const wallTex = canvasTex(1024, 512, (g, w, h) => {
+  g.fillStyle = '#2a211b'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 2600; i++) { // 석회 벽 질감
+    g.fillStyle = `rgba(${Math.random() < .5 ? '255,240,220' : '0,0,0'},${Math.random() * 0.05})`;
+    const s = rand(4, 40); g.fillRect(rand(0, w), rand(0, h), s, s * rand(.3, 1));
+  }
+  g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 2;  // 벽돌 줄눈
+  for (let y = 0; y < h; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
+    for (let x = (y / 32 % 2) * 40; x < w; x += 80) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 32); g.stroke(); } }
+});
+wallTex.wrapS = THREE.RepeatWrapping; wallTex.repeat.set(4, 1);
+const wall = new THREE.Mesh(new THREE.CylinderGeometry(15, 15, 16, 48, 1, true), std(0xffffff, { map: wallTex, side: THREE.BackSide, roughness: 1 }));
+wall.position.y = 7; scene.add(wall);
+
+const floorTex = canvasTex(1024, 1024, (g, w, h) => {
+  for (let i = 0; i < 16; i++) {
+    const tone = 40 + Math.random() * 18;
+    g.fillStyle = `rgb(${tone + 18},${tone + 6},${tone - 6})`; g.fillRect(0, i * 64, w, 64);
+    for (let k = 0; k < 40; k++) { g.strokeStyle = `rgba(0,0,0,${rand(.04,.12)})`; g.beginPath(); const y = i * 64 + rand(4, 60); g.moveTo(0, y); g.bezierCurveTo(w*.3, y + rand(-3,3), w*.7, y + rand(-3,3), w, y); g.stroke(); }
+    g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, i * 64, w, 2);
+    for (let x = rand(0, 300); x < w; x += rand(300, 520)) g.fillRect(x, i * 64, 2, 64);
+  }
+});
+floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(5, 5);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(15, 64), shiny({ map: floorTex, roughness: 0.45, metalness: 0, envMapIntensity: 0.15, clearcoat: 0.4, clearcoatRoughness: 0.35 }));
+floor.rotation.x = -Math.PI / 2; scene.add(floor);
+// 트리 아래 둥근 러그
+const rug = new THREE.Mesh(new THREE.CircleGeometry(3.4, 64), std(0xd8cdb8, { roughness: 1 }));
+rug.rotation.x = -Math.PI / 2; rug.position.y = 0.01; scene.add(rug);
+
+// ---------- 트리: 가지 수천 개 + 눈꽃(플로킹) ----------
+const tree = new THREE.Group(); scene.add(tree);
+const TIERS = [
+  { yb: 0.75, h: 2.3, r: 2.7 }, { yb: 1.85, h: 2.2, r: 2.25 }, { yb: 2.9, h: 2.0, r: 1.8 },
+  { yb: 3.9, h: 1.8, r: 1.32 }, { yb: 4.8, h: 1.65, r: 0.85 }
+];
+const TOP_Y = 6.45;
+function surfaceR(y) {
+  let r = 0;
+  TIERS.forEach(t => { if (y >= t.yb && y <= t.yb + t.h) r = Math.max(r, t.r * (1 - (y - t.yb) / t.h)); });
+  return r;
+}
+// 속을 채우는 어두운 원뿔
+TIERS.forEach(t => {
+  const c = new THREE.Mesh(new THREE.ConeGeometry(t.r * 0.82, t.h, 24), std(0x0a1f13, { roughness: 1 }));
+  c.position.y = t.yb + t.h / 2; tree.add(c);
+});
+const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.0, 12), std(0x3b2414, { roughness: 1 }));
+trunk.position.y = 0.5; tree.add(trunk);
+// 트리 받침(바구니)
+const basket = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.6, 0.55, 28, 1), std(0x8a6a44, { roughness: 0.95 }));
+basket.position.y = 0.27; tree.add(basket);
+
+function sampleSurface(rMin, rMax) {
+  // 높이마다 둘레가 다르므로 면적 비례로 높이를 고름
+  for (;;) {
+    const y = rand(0.8, TOP_Y - 0.1), R = surfaceR(y);
+    if (Math.random() * 2.8 < R) { const a = rand(0, Math.PI * 2), r = R * rand(rMin, rMax); return { y, a, r, R }; }
+  }
+}
+const sprigGeo = new THREE.ConeGeometry(0.075, 0.62, 4, 1); sprigGeo.translate(0, 0.31, 0);
+const needleMat = std(0xffffff, { roughness: 0.9 });
+const sprigs = new THREE.InstancedMesh(sprigGeo, needleMat, Q.sprig);
+const flock = new THREE.InstancedMesh(sprigGeo, std(0xffffff, { roughness: 1 }), Q.flock);
+const M = new THREE.Matrix4(), Qt = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3(), D = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+const green = [new THREE.Color(0x1d5232), new THREE.Color(0x27633c), new THREE.Color(0x347548), new THREE.Color(0x163f27)];
+for (let i = 0; i < Q.sprig; i++) {
+  const s = sampleSurface(0.45, 0.98);
+  D.set(Math.cos(s.a), rand(-0.45, 0.1), Math.sin(s.a)).normalize();
+  D.x += rand(-0.25, 0.25); D.z += rand(-0.25, 0.25); D.normalize();
+  P.set(Math.cos(s.a) * s.r, s.y, Math.sin(s.a) * s.r).addScaledVector(D, -0.2);
+  Qt.setFromUnitVectors(UP, D); const k = rand(0.7, 1.25); S.set(k * rand(0.8, 1.6), k, k * rand(0.8, 1.6));
+  M.compose(P, Qt, S); sprigs.setMatrixAt(i, M);
+  const c = green[(Math.random() * green.length) | 0].clone().multiplyScalar(rand(0.8, 1.15)); sprigs.setColorAt(i, c);
+}
+const snowC = new THREE.Color(0xc9ced0);
+for (let i = 0; i < Q.flock; i++) {
+  const s = sampleSurface(0.85, 1.02);
+  D.set(Math.cos(s.a), rand(-0.2, 0.25), Math.sin(s.a)).normalize();
+  P.set(Math.cos(s.a) * s.r, s.y + 0.04, Math.sin(s.a) * s.r).addScaledVector(D, -0.1);
+  Qt.setFromUnitVectors(UP, D); const k = rand(0.35, 0.7); S.set(k * 1.8, k, k * 1.8);
+  M.compose(P, Qt, S); flock.setMatrixAt(i, M); flock.setColorAt(i, snowC.clone().multiplyScalar(rand(0.85, 1.05)));
+}
+tree.add(sprigs, flock);
+
+// 요정 전구 (따뜻한 백색, 블룸으로 번짐)
+const bulbGeo = new THREE.SphereGeometry(0.028, 6, 5);
+const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
+const bulbs = new THREE.InstancedMesh(bulbGeo, bulbMat, Q.bulbs);
+const bulbBase = new THREE.Color(1.0, 0.64, 0.3), bulbPhase = new Float32Array(Q.bulbs), bulbSpeed = new Float32Array(Q.bulbs), bulbAmp = new Float32Array(Q.bulbs);
+for (let i = 0; i < Q.bulbs; i++) {
+  const s = sampleSurface(0.72, 1.04);
+  P.set(Math.cos(s.a) * s.r, s.y, Math.sin(s.a) * s.r);
+  M.makeTranslation(P.x, P.y, P.z); bulbs.setMatrixAt(i, M);
+  bulbPhase[i] = rand(0, Math.PI * 2); bulbSpeed[i] = rand(0.6, 2.2); bulbAmp[i] = Math.random() < 0.15 ? 0.9 : 0.3;
+  bulbs.setColorAt(i, bulbBase);
+}
+tree.add(bulbs);
+const tmpC = new THREE.Color();
+function twinkle(t) {
+  for (let i = 0; i < Q.bulbs; i++) {
+    const v = 2.6 * (1 - bulbAmp[i] * (0.5 + 0.5 * Math.sin(t * bulbSpeed[i] + bulbPhase[i])));
+    tmpC.setRGB(bulbBase.r * v, bulbBase.g * v, bulbBase.b * v); bulbs.setColorAt(i, tmpC);
+  }
+  bulbs.instanceColor.needsUpdate = true;
+}
+
+// ---------- 오너먼트 8종 ----------
+function cap(y = 0.3) {
+  const g = new THREE.Group();
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.08, 16), GOLD); c.position.y = y; g.add(c);
+  const r = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.01, 8, 16), GOLD); r.position.y = y + 0.065; g.add(r);
+  return g;
+}
+const glassRed = shiny({ color: 0xa3101c, metalness: 0.3, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 });
+function makeSnowmanBall() {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(0.3, 40, 28), shiny({ color: 0xf2f4f6, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 0.7 })));
+  [-0.1, 0.1].forEach(x => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 8), BLACK); e.position.set(x, 0.08, 0.28); g.add(e); });
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.15, 12), std(0xe86a1a)); nose.rotation.x = Math.PI / 2; nose.position.set(0, 0, 0.36); g.add(nose);
+  for (let i = -2; i <= 2; i++) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 6), BLACK); d.position.set(i * 0.045, -0.1 + Math.abs(i) * 0.014, 0.28 - Math.abs(i) * 0.01); g.add(d); }
+  [-0.17, 0.17].forEach(x => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8), std(0xe89aa8)); b.scale.z = 0.35; b.position.set(x, -0.02, 0.245); b.lookAt(x * 4, -0.1, 1.5); g.add(b); });
+  const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.255, 0.045, 12, 40), std(0x9e1b22, { roughness: 1 })); scarf.rotation.x = Math.PI / 2; scarf.position.y = -0.16; g.add(scarf);
+  g.add(cap(0.3)); return g;
+}
+function makeRedBall() {
+  const tex = canvasTex(512, 256, (g, w, h) => {
+    g.fillStyle = '#a3101c'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#e0b45a'; g.fillRect(0, h / 2 - 10, w, 20);
+    g.fillStyle = '#f6e7c8';
+    for (let y = 30; y < h; y += 50) for (let x = (y / 50 % 2) * 32 + 16; x < w; x += 64) { if (Math.abs(y - h / 2) < 22) continue; g.beginPath(); g.arc(x, y, 6, 0, Math.PI * 2); g.fill(); }
+  });
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(0.3, 40, 28), shiny({ map: tex, metalness: 0.35, roughness: 0.14, clearcoat: 1, clearcoatRoughness: 0.05 })));
+  g.add(cap(0.3)); return g;
+}
+function makeGingerbread() {
+  const g = new THREE.Group();
+  const dough = std(0x9c5a26, { roughness: 0.95 }), icing = std(0xfaf6ee, { roughness: 0.5 });
+  const disc = (r, x, y, sy = 1) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.08, 28), dough); m.rotation.x = Math.PI / 2; m.scale.z = sy; m.position.set(x, y, 0); g.add(m); };
+  const limb = (x, y, rz, len) => { const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, len, 6, 12), dough); m.scale.z = 0.55; m.rotation.z = rz; m.position.set(x, y, 0); g.add(m); };
+  disc(0.14, 0, 0.2); disc(0.15, 0, -0.06, 1.25);
+  limb(-0.17, 0.0, 1.15, 0.14); limb(0.17, 0.0, -1.15, 0.14); limb(-0.09, -0.27, 0.35, 0.14); limb(0.09, -0.27, -0.35, 0.14);
+  [-0.05, 0.05].forEach(x => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), icing); e.position.set(x, 0.23, 0.045); g.add(e); });
+  const smile = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.011, 6, 16, Math.PI), icing); smile.rotation.z = Math.PI; smile.position.set(0, 0.17, 0.045); g.add(smile);
+  [0.02, -0.06, -0.14].forEach((y, i) => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.025, 10, 8), std([0xb5161f, 0x2f6b4a, 0xe0b45a][i], { roughness: 0.4 })); b.position.set(0, y, 0.05); g.add(b); });
+  [[-0.24, 0.03], [0.24, 0.03], [-0.13, -0.38], [0.13, -0.38]].forEach(([x, y]) => { const z = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.009, 6, 12, Math.PI), icing); z.position.set(x, y, 0.04); z.rotation.z = Math.PI / 2 * Math.sign(x); g.add(z); });
+  g.add(cap(0.32)); return g;
+}
+function makeCandyCane() {
+  const tex = canvasTex(256, 64, (g, w, h) => {
+    g.fillStyle = '#f7f1e6'; g.fillRect(0, 0, w, h); g.fillStyle = '#b5161f';
+    for (let x = -h; x < w; x += 64) { g.beginPath(); g.moveTo(x, h); g.lineTo(x + 26, h); g.lineTo(x + 26 + h, 0); g.lineTo(x + h, 0); g.closePath(); g.fill(); }
+  });
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(7, 1);
+  const pts = [];
+  for (let i = 0; i <= 10; i++) pts.push(new THREE.Vector3(0, -0.42 + i * 0.06, 0));
+  for (let i = 1; i <= 14; i++) { const a = Math.PI - (i / 14) * Math.PI; pts.push(new THREE.Vector3(0.14 + Math.cos(a) * 0.14, 0.18 + Math.sin(a) * 0.14, 0)); }
+  const g = new THREE.Group();
+  const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, 0.055, 14), shiny({ map: tex, roughness: 0.2, clearcoat: 1, envMapIntensity: 0.6 }));
+  m.position.x = -0.07; g.add(m);
+  const bow = new THREE.Group();
+  [-1, 1].forEach(s => { const l = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.018, 8, 16), std(0x1f5a3d)); l.position.x = s * 0.05; l.scale.y = 0.7; bow.add(l); });
+  bow.position.set(-0.07, 0.02, 0.06); g.add(bow); return g;
+}
+function makeBell() {
+  const g = new THREE.Group(); const swing = new THREE.Group(); g.add(swing); g.userData.swing = swing;
+  const prof = [[0, 0.3], [0.07, 0.29], [0.11, 0.24], [0.13, 0.12], [0.16, 0.0], [0.22, -0.13], [0.27, -0.19], [0.26, -0.21], [0.2, -0.2], [0, -0.2]].map(([x, y]) => new THREE.Vector2(x, y));
+  swing.add(new THREE.Mesh(new THREE.LatheGeometry(prof, 48), GOLD));
+  const clap = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), GOLD); clap.position.y = -0.24; swing.add(clap);
+  const red = std(0x8e1119, { roughness: 0.6 });
+  const bow = new THREE.Group();
+  [-1, 1].forEach(s => { const l = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.025, 8, 20), red); l.position.x = s * 0.075; l.scale.y = 0.65; bow.add(l); });
+  bow.add(new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), red)); bow.position.set(0, 0.3, 0.02); g.add(bow);
+  return g;
+}
+function makeGiftBox() {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.38, 0.42), std(0x1d4a35, { roughness: 0.55 })));
+  const rib = shiny({ color: 0xe0b45a, metalness: 0.8, roughness: 0.3 });
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(0.43, 0.39, 0.08), rib), new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.39, 0.43), rib));
+  [-1, 1].forEach(s => { const l = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.025, 8, 20), rib); l.position.set(s * 0.08, 0.24, 0); l.rotation.z = s * 0.5; l.scale.y = 0.7; g.add(l); });
+  const k = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 10), rib); k.position.y = 0.21; g.add(k);
+  return g;
+}
+function makeLantern() {
+  const g = new THREE.Group();
+  const frame = shiny({ color: 0x6b4a22, metalness: 0.9, roughness: 0.35 });
+  const top = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.12, 6), frame); top.position.y = 0.24; g.add(top);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.06, 6), frame); base.position.y = -0.2; g.add(base);
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.04, 6), frame); rim.position.y = 0.17; g.add(rim);
+  const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.34, 6, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.1, 0.75, 0.35), transparent: true, opacity: 0.55, side: THREE.DoubleSide, toneMapped: false }));
+  glass.position.y = -0.01; g.add(glass);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; const b = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.36, 0.02), frame); b.position.set(Math.cos(a) * 0.15, -0.01, Math.sin(a) * 0.15); g.add(b); }
+  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.12, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.5, 2.0, 0.7), toneMapped: false })); flame.position.y = -0.04; g.add(flame);
+  g.userData.flame = flame;
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.015, 8, 20, Math.PI), frame); handle.position.y = 0.3; g.add(handle);
+  const gl = glow(0xffa64d, 1.2, 0.7); g.add(gl); g.userData.glow = gl;
+  return g;
+}
+function makeStar() {
+  const s = new THREE.Shape();
+  for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.22 : 0.52, a = Math.PI / 2 + i * Math.PI / 5; i ? s.lineTo(Math.cos(a) * r, Math.sin(a) * r) : s.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+  s.closePath();
+  const geo = new THREE.ExtrudeGeometry(s, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.035, bevelSegments: 4 }); geo.center();
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(geo, shiny({ color: 0xffd27a, metalness: 1, roughness: 0.15, emissive: new THREE.Color(1.0, 0.62, 0.2), emissiveIntensity: 0.55 })));
+  const gl = glow(0xffcf80, 2.4, 0.3); g.add(gl); g.userData.glow = gl;
+  return g;
+}
+
+// ---------- 오너먼트 배치 ----------
+const PLACE = {
+  principal: { y: TOP_Y + 0.42, a: 0,   make: makeStar,        s: 1.1 },
+  staff:     { y: 5.1,  a: 20,  make: makeLantern,     s: 1.2 },
+  major:     { y: 4.5,  a: 200, make: makeGiftBox,     s: 1.2 },
+  deaf:      { y: 3.9,  a: 110, make: makeBell,        s: 1.25 },
+  high:      { y: 3.4,  a: 290, make: makeCandyCane,   s: 1.3 },
+  middle:    { y: 2.95, a: 45,  make: makeGingerbread, s: 1.25 },
+  elem:      { y: 2.3,  a: 160, make: makeRedBall,     s: 1.3 },
+  kinder:    { y: 1.6,  a: 250, make: makeSnowmanBall, s: 1.3 }
+};
+const ornaments = {}; const hitTargets = [];
+const hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+function makeLabel(text) {
+  const tex = canvasTex(512, 120, (g, w, h) => {
+    g.fillStyle = 'rgba(18,12,8,0.72)';
+    const r = 54; g.beginPath(); g.moveTo(r, 6); g.arcTo(w - 6, 6, w - 6, h - 6, r); g.arcTo(w - 6, h - 6, 6, h - 6, r); g.arcTo(6, h - 6, 6, 6, r); g.arcTo(6, 6, w - 6, 6, r); g.fill();
+    g.strokeStyle = 'rgba(233,201,143,.75)'; g.lineWidth = 3; g.stroke();
+    g.fillStyle = '#f3e6cf'; g.font = '54px "Gowun Batang", "Nanum Myeongjo", serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text, w / 2, h / 2 + 3);
+  });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, color: 0xe6e6e6 }));
+  const k = window.innerWidth / window.innerHeight < 0.8 ? 1.45 : 1; s.scale.set(1.25 * k, 0.29 * k, 1); return s;
+}
+LEVELS.forEach(lv => {
+  const p = PLACE[lv.key]; if (!p) return;
+  const o = p.make(); o.scale.setScalar(p.s);
+  const a = THREE.MathUtils.degToRad(p.a);
+  const holder = new THREE.Group();
+  if (lv.key === 'principal') holder.position.set(0, p.y, 0);
+  else {
+    const r = surfaceR(p.y) + 0.3;
+    holder.position.set(Math.cos(a) * r, p.y, Math.sin(a) * r);
+    holder.rotation.y = Math.PI / 2 - a;
+    const line = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.35, 4), GOLD); line.position.y = 0.55 * p.s; holder.add(line);
+  }
+  holder.add(o);
+  const hit = new THREE.Mesh(new THREE.SphereGeometry(lv.key === 'principal' ? 0.8 : 0.55, 12, 10), hitMat);
+  hit.userData.level = lv.key; holder.add(hit); hitTargets.push(hit);
+  tree.add(holder);
+  const label = makeLabel(lv.name);
+  const out = lv.key === 'principal' ? 0 : 0.55;
+  label.position.set(holder.position.x + Math.cos(a) * out, p.y + (lv.key === 'principal' ? -0.78 : -0.6), holder.position.z + Math.sin(a) * out);
+  if (lv.key === 'principal') { label.material.depthTest = false; label.renderOrder = 5; }
+  label.userData.level = lv.key; tree.add(label); hitTargets.push(label);
+  ornaments[lv.key] = { holder, obj: o, label, base: p.s, hover: 0, pulse: 0 };
+});
+// 장식용 작은 볼 (빨강·금, 클릭 대상 아님)
+const decoGeo = new THREE.SphereGeometry(0.11, 20, 14);
+const decoMats = [glassRed, GOLD, shiny({ color: 0xf2efe8, metalness: 0.2, roughness: 0.25, clearcoat: 1 })];
+for (let i = 0; i < (LOW ? 34 : 60); i++) {
+  const s = sampleSurface(0.92, 1.0); if (s.y > 5.8) continue;
+  const b = new THREE.Mesh(decoGeo, decoMats[i % 3]); b.position.set(Math.cos(s.a) * (s.r + 0.05), s.y, Math.sin(s.a) * (s.r + 0.05)); b.scale.setScalar(rand(0.7, 1.2)); tree.add(b);
+}
+
+// ---------- 선물, 촛불, 눈사람, 산타, 루돌프 ----------
+function giftBox(w, h, d, color, ribbon) {
+  const g = new THREE.Group();
+  const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), std(color, { roughness: 0.6 })); box.position.y = h / 2; g.add(box);
+  const rm = shiny({ color: ribbon, metalness: 0.5, roughness: 0.35, envMapIntensity: 0.8 });
+  const a = new THREE.Mesh(new THREE.BoxGeometry(w + 0.01, h + 0.01, 0.09), rm); a.position.y = h / 2; g.add(a);
+  const b = new THREE.Mesh(new THREE.BoxGeometry(0.09, h + 0.01, d + 0.01), rm); b.position.y = h / 2; g.add(b);
+  [-1, 1].forEach(s => { const l = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.03, 8, 20), rm); l.position.set(s * 0.1, h + 0.06, 0); l.rotation.z = s * 0.5; l.scale.y = 0.7; g.add(l); });
+  return g;
+}
+const gifts = [];
+[[1.5, 1.5, 0.75, 0.55, 0.75, 0x7a1219, 0xe0b45a], [-1.6, 1.4, 0.65, 0.48, 0.65, 0xefe6d6, 0x8e1119], [0.2, 2.2, 0.85, 0.42, 0.6, 0x1d4a35, 0xe0b45a],
+ [-2.1, -0.6, 0.6, 0.66, 0.6, 0xc8a46a, 0x7a1219], [2.2, -0.9, 0.7, 0.5, 0.7, 0x2a2420, 0xe0b45a], [-0.8, 2.3, 0.45, 0.36, 0.45, 0x8e1119, 0xefe6d6],
+ [1.0, -2.2, 0.75, 0.45, 0.55, 0xefe6d6, 0x1d4a35], [2.4, 0.5, 0.42, 0.32, 0.42, 0xe0b45a, 0x7a1219]].forEach(([x, z, w, h, d, c, r], i) => {
+  const g = giftBox(w, h, d, c, r); g.position.set(x, 0, z); g.rotation.y = i * 0.7; scene.add(g); gifts.push(g);
+});
+const candles = [];
+[[3.0, 1.9, 0.5], [3.3, 1.5, 0.32], [-3.1, 1.7, 0.42], [-2.8, 2.1, 0.26]].forEach(([x, z, h]) => {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, h, 20), std(0xf1e4cc, { roughness: 0.6, emissive: 0xff9a3c, emissiveIntensity: 0.12 })); body.position.y = h / 2; g.add(body);
+  const fl = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 2.4, 0.9), toneMapped: false })); fl.scale.set(1, 1.9, 1); fl.position.y = h + 0.07; g.add(fl);
+  const gl = glow(0xffa040, 0.9, 0.6); gl.position.y = h + 0.08; g.add(gl);
+  const light = new THREE.PointLight(0xff9a40, 2.2, 3.5, 2); light.position.y = h + 0.2; g.add(light);
+  g.position.set(x, 0, z); scene.add(g); candles.push({ fl, gl, light, seed: Math.random() * 10 });
+});
+
+function makeSnowman() {
+  const g = new THREE.Group();
+  const snow = std(0xf3f1ec, { roughness: 0.95 });
+  [[0.55, 0.5], [0.42, 1.25], [0.3, 1.82]].forEach(([r, y]) => { const s = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 24), snow); s.position.y = y; g.add(s); });
+  [-0.1, 0.1].forEach(x => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), BLACK); e.position.set(x, 1.9, 0.27); g.add(e); });
+  const n = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.28, 12), std(0xe86a1a)); n.rotation.x = Math.PI / 2; n.position.set(0, 1.82, 0.42); g.add(n);
+  [1.38, 1.22, 1.06].forEach(y => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), BLACK); b.position.set(0, y, 0.41); g.add(b); });
+  const knit = std(0x8e1119, { roughness: 1 });
+  const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.07, 10, 30), knit); scarf.rotation.x = Math.PI / 2; scarf.position.y = 1.58; g.add(scarf);
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.35, 0.05), knit); tail.position.set(0.18, 1.4, 0.28); tail.rotation.z = 0.2; g.add(tail);
+  const beanie = new THREE.Mesh(new THREE.SphereGeometry(0.29, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), knit); beanie.position.y = 1.95; g.add(beanie);
+  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 10), WHITE); pom.position.y = 2.27; g.add(pom);
+  const stick = std(0x4a2f1a);
+  const armL = new THREE.Group(); const al = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.03, 0.7, 6), stick); al.position.y = 0.35; armL.add(al);
+  armL.position.set(-0.38, 1.35, 0); armL.rotation.z = 1.0; g.add(armL);
+  const armR = new THREE.Group(); armR.add(al.clone()); armR.position.set(0.38, 1.35, 0); armR.rotation.z = -1.0; g.add(armR);
+  g.userData.armR = armR; return g;
+}
+function makeSanta() {
+  const g = new THREE.Group();
+  const red = std(0x9e1b22, { roughness: 0.95 }), fur = std(0xf5f0e6, { roughness: 1 }), skin = std(0xf0c4a0, { roughness: 0.8 });
+  const legs = []; [-0.13, 0.13].forEach(x => { const l = new THREE.Group(); const m = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.45, 10), red); m.position.y = -0.22; l.add(m);
+    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.28), BLACK); boot.position.set(0, -0.46, 0.04); l.add(boot); l.position.set(x, 0.55, 0); g.add(l); legs.push(l); });
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 18), red); body.position.y = 0.9; body.scale.set(1, 1.1, 0.95); g.add(body);
+  const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.1, 24), BLACK); belt.position.y = 0.82; belt.scale.z = 0.95; g.add(belt);
+  const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.04), GOLD); buckle.position.set(0, 0.82, 0.39); g.add(buckle);
+  const trim = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.7, 0.05), fur); trim.position.set(0, 0.95, 0.38); g.add(trim);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 16), skin); head.position.y = 1.5; g.add(head);
+  const beard = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 14), fur); beard.position.set(0, 1.38, 0.1); beard.scale.set(1, 1.05, 0.8); g.add(beard);
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), std(0xe39484)); nose.position.set(0, 1.5, 0.24); g.add(nose);
+  [-0.08, 0.08].forEach(x => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), BLACK); e.position.set(x, 1.58, 0.21); g.add(e); });
+  const brim = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.06, 10, 24), fur); brim.rotation.x = Math.PI / 2; brim.position.y = 1.68; g.add(brim);
+  const hat = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.5, 20), red); hat.position.set(0, 1.92, -0.05); hat.rotation.x = -0.35; g.add(hat);
+  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), fur); pom.position.set(0, 2.14, -0.16); g.add(pom);
+  const arms = []; [-1, 1].forEach(s => { const a = new THREE.Group(); const m = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.5, 10), red); m.position.y = -0.22; a.add(m);
+    const glove = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), BLACK); glove.position.y = -0.48; a.add(glove); a.position.set(s * 0.42, 1.18, 0); a.rotation.z = s * 0.35; g.add(a); arms.push(a); });
+  const sack = new THREE.Mesh(new THREE.SphereGeometry(0.38, 16, 12), std(0x6e4a2a, { roughness: 1 })); sack.position.set(0, 1.05, -0.45); sack.scale.set(1, 1.15, 0.9); g.add(sack);
+  g.userData = { legs, arms }; return g;
+}
+function makeRudolph() {
+  const g = new THREE.Group();
+  const brown = std(0x7a4f2a, { roughness: 0.95 }), dark = std(0x3a2414), tailM = std(0xf5efe4);
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.25, 0.6, 8, 16), brown); body.rotation.x = Math.PI / 2; body.position.y = 0.85; g.add(body);
+  const legs = [];
+  [[-0.15, 0.32], [0.15, 0.32], [-0.15, -0.32], [0.15, -0.32]].forEach(([x, z]) => { const l = new THREE.Group(); const m = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.6, 8), brown); m.position.y = -0.3; l.add(m);
+    const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.08, 8), dark); hoof.position.y = -0.6; l.add(hoof); l.position.set(x, 0.75, z); g.add(l); legs.push(l); });
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.4, 10), brown); neck.position.set(0, 1.15, 0.45); neck.rotation.x = 0.5; g.add(neck);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 18, 14), brown); head.position.set(0, 1.38, 0.58); head.scale.set(0.9, 0.9, 1.2); g.add(head);
+  const noseM = new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 0.15, 0.1), toneMapped: false });
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.07, 14, 10), noseM); nose.position.set(0, 1.34, 0.82); g.add(nose);
+  [-0.08, 0.08].forEach(x => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), BLACK); e.position.set(x, 1.45, 0.72); g.add(e); });
+  [-1, 1].forEach(s => {
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.14, 8), brown); ear.position.set(s * 0.16, 1.5, 0.5); ear.rotation.z = -s * 1.0; g.add(ear);
+    const ant = new THREE.Group();
+    const m1 = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.3, 6), dark); m1.position.y = 0.15; ant.add(m1);
+    const m2 = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.02, 0.15, 6), dark); m2.position.set(s * 0.06, 0.22, 0); m2.rotation.z = -s * 0.9; ant.add(m2);
+    const m3 = m2.clone(); m3.position.y = 0.1; ant.add(m3);
+    ant.position.set(s * 0.09, 1.55, 0.52); ant.rotation.z = -s * 0.35; g.add(ant);
+  });
+  const tail = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), tailM); tail.position.set(0, 0.95, -0.58); g.add(tail);
+  g.userData = { legs, noseM }; return g;
+}
+const snowman = makeSnowman(); snowman.scale.setScalar(0.72); snowman.position.set(3.7, 0, 0.9); snowman.rotation.y = -0.9; scene.add(snowman);
+const snowman2 = makeSnowman(); snowman2.scale.setScalar(0.5); snowman2.position.set(-3.6, 0, 0.6); snowman2.rotation.y = 0.9; scene.add(snowman2);
+const santa = makeSanta(); santa.scale.setScalar(0.7); scene.add(santa);
+const rudolph = makeRudolph(); rudolph.scale.setScalar(0.7); scene.add(rudolph);
+
+// ---------- 공기 중 금빛 먼지 + 전경 보케 ----------
+const dustN = Q.dust, dustPos = new Float32Array(dustN * 3), dustV = new Float32Array(dustN);
+for (let i = 0; i < dustN; i++) { dustPos[i*3] = rand(-7, 7); dustPos[i*3+1] = rand(0, 9); dustPos[i*3+2] = rand(-7, 7); dustV[i] = rand(0.05, 0.22); }
+const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: softTex, size: 0.06, color: new THREE.Color(1.2, 0.8, 0.45), transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+scene.add(dust);
+const bokeh = [];
+const bokehCols = [0xffb35c, 0xffd28a, 0xff8f4a, 0xfff0c8];
+for (let i = 0; i < (LOW ? 10 : 18); i++) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: bokehTex, color: bokehCols[i % 4], transparent: true, opacity: rand(0.025, 0.07), depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
+  const size = rand(0.18, 0.5); s.scale.set(size, size, 1);
+  const side = Math.random() < 0.5 ? -1 : 1;
+  s.position.set(side * rand(1.0, 2.6), rand(-1.6, 1.6), -rand(2.5, 4)); s.renderOrder = 10;
+  camera.add(s); bokeh.push({ s, base: s.position.clone(), sp: rand(0.1, 0.35), ph: rand(0, 6) });
+}
+
+// ---------- 후처리: 블룸 + 비네팅 + 필름 그레인 ----------
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth * Q.bloomScale, window.innerHeight * Q.bloomScale), 0.62, 0.42, 0.9);
+composer.addPass(bloom);
+const finish = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uAspect: { value: window.innerWidth / window.innerHeight } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime; uniform float uAspect; varying vec2 vUv;
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
+    void main(){
+      vec4 c = texture2D(tDiffuse, vUv);
+      vec2 d = (vUv - 0.5) * vec2(uAspect, 1.0);
+      float v = smoothstep(1.05, 0.25, length(d));
+      c.rgb *= mix(0.28, 1.0, v);
+      c.rgb *= vec3(1.04, 1.0, 0.94);
+      c.rgb += (hash(vUv * 900.0 + uTime) - 0.5) * 0.025;
+      gl_FragColor = c;
+    }`
+});
+composer.addPass(finish);
+composer.addPass(new OutputPass());
+
+// ---------- 데이터 / 서버 연결 ----------
+const GRADES = CFG.GRADES || {};
+const LEVEL_ORDER = CFG.LEVEL_ORDER || ['kinder', 'elem', 'middle', 'high', 'deaf', 'major', 'staff', 'principal'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function rankOf(w) {
+  const li = LEVEL_ORDER.indexOf(w.level), gl = GRADES[w.level] || [], gi = gl.indexOf(w.grade);
+  return [li < 0 ? 99 : li, gi < 0 ? 99 : gi];
+}
+function sortWishes(arr) {   // 학교급 → 학년 → 작성 순
+  return arr.slice().sort((a, b) => { const [a1, a2] = rankOf(a), [b1, b2] = rankOf(b);
+    const ba = parseInt(a.ban, 10), bb = parseInt(b.ban, 10);
+    return a1 - b1 || a2 - b2 || (isNaN(ba) ? 99 : ba) - (isNaN(bb) ? 99 : bb) || String(a.createdAt || '').localeCompare(String(b.createdAt || '')) || String(a.id).localeCompare(String(b.id)); });
+}
+const banLabel = v => { v = String(v ?? '').trim(); return v ? (/^\d+$/.test(v) ? v + '반' : v) : ''; };
+const nowStr = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+
+const SAMPLE = [
+  ['principal', '', '교장', '우리 학교 모든 친구들이 건강하고 행복한 한 해가 되기를 바랍니다.', 'approved'],
+  ['staff', '', '행정실', '모두가 웃으며 출근하는 학교가 되었으면 좋겠어요.', 'approved'],
+  ['major', '1학년', '○○', '취업해서 부모님께 선물 드리고 싶어요!', 'approved'],
+  ['deaf', '중등', '○○', '수어로 친구들이랑 더 많이 이야기하고 싶어요.', 'approved'],
+  ['high', '2학년', '○○', '바리스타 자격증 꼭 따고 싶어요.', 'approved'],
+  ['middle', '1학년', '○○', '축구 잘하게 해 주세요', 'approved'],
+  ['elem', '4학년', '○○', '눈이 많이 와서 눈사람 만들고 싶어요.', 'approved'],
+  ['elem', '2학년', '○○', '강아지 키우고 싶어요!', 'approved'],
+  ['kinder', '5세반', '○○', '산타할아버지 만나고 싶어요', 'approved'],
+  ['elem', '3학년', '○○', '받아쓰기 100점 맞고 싶어요 (승인 대기 예시)', 'pending'],
+  ['high', '1학년', '○○', '친구랑 크리스마스 공연 보러 가고 싶어요 (승인 대기 예시)', 'pending']
+];
+const DEMO = !CFG.APPS_SCRIPT_URL;
+const remoteApi = {
+  async list() {
+    const r = await fetch(CFG.APPS_SCRIPT_URL + '?action=list&t=' + Date.now());
+    const d = await r.json(); if (!d.ok) throw new Error(d.error || '불러오기 실패'); return d.wishes || [];
+  },
+  async post(p) {   // text/plain 본문 → CORS 사전요청 없이 Apps Script로 전달
+    const r = await fetch(CFG.APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify(p) });
+    const d = await r.json(); if (!d.ok) throw new Error(d.error || '요청 실패'); return d;
+  }
+};
+// 체험 모드: 서버 없이 이 브라우저에만 저장 (비밀번호: 기본 0814 / 관리자 6900)
+const demoApi = (() => {
+  let db = null;
+  const load = () => {
+    if (db) return db;
+    try { db = JSON.parse(localStorage.getItem('wishTreeDemo3') || 'null'); } catch (e) { db = null; }
+    if (!db) db = { wishes: SAMPLE.map(([level, grade, author, message, status], i) => ({ id: 'd' + i, createdAt: '2026-12-01 09:0' + (i % 10), level, grade, author, message, status, source: 'sample' })) };
+    return db;
+  };
+  const save = () => { try { localStorage.setItem('wishTreeDemo3', JSON.stringify(db)); } catch (e) {} };
+  const admin = pw => { if (pw !== '6900') throw new Error('비밀번호가 틀렸어요.'); };
+  const write = pw => { if (pw !== '0814' && pw !== '6900') throw new Error('비밀번호가 틀렸어요.'); };
+  const mk = (it, level, grade, status, source) => {
+    const message = String(it.message || '').trim().slice(0, 300);
+    if (!message) throw new Error('소원 내용을 입력해 주세요.');
+    return { id: 'd' + Date.now() + Math.random().toString(36).slice(2, 6), createdAt: nowStr(), level: it.level || level, grade: it.grade ?? grade ?? '', ban: String(it.ban ?? '').trim().slice(0, 10), author: String(it.author || '').trim().slice(0, 30), message, status: status || (it.status === 'pending' ? 'pending' : 'approved'), source };
+  };
+  return {
+    async list() { return load().wishes.filter(w => w.status === 'approved'); },
+    async post(p) {
+      const d = load();
+      switch (p.action) {
+        case 'verifyWrite': write(p.writePassword); return { ok: true };
+        case 'submit': write(p.writePassword); d.wishes.push(mk(p, p.level, p.grade, 'pending', 'basic')); save(); return { ok: true, added: 1 };
+        case 'verify': admin(p.password); return { ok: true };
+        case 'adminList': admin(p.password); return { ok: true, wishes: d.wishes };
+        case 'add': { admin(p.password); const rows = (p.items || []).map(it => mk(it, p.level, p.grade, 'approved', 'admin')); d.wishes.push(...rows); save(); return { ok: true, added: rows.length }; }
+        case 'addSamples': { admin(p.password); const rows = (p.items || []).map(it => mk(it, p.level, p.grade, null, 'sample')); d.wishes.push(...rows); save(); return { ok: true, added: rows.length }; }
+        case 'deleteSamples': { admin(p.password); const n = d.wishes.length; d.wishes = d.wishes.filter(x => x.source !== 'sample'); save(); return { ok: true, deleted: n - d.wishes.length }; }
+        case 'setStatus': { admin(p.password); const w = d.wishes.find(x => String(x.id) === String(p.id)); if (w) w.status = p.status; save(); return { ok: true }; }
+        case 'delete': admin(p.password); d.wishes = d.wishes.filter(x => String(x.id) !== String(p.id)); save(); return { ok: true };
+      }
+      throw new Error('알 수 없는 요청');
+    }
+  };
+})();
+const API = DEMO ? demoApi : remoteApi;
+
+let wishes = {}; LEVELS.forEach(l => wishes[l.key] = []);
+const statusEl = document.getElementById('status');
+async function loadWishes() {
+  try {
+    const list = await API.list();
+    const next = {}; LEVELS.forEach(l => next[l.key] = []);
+    sortWishes(list).forEach(w => { if (next[w.level]) next[w.level].push(w); });
+    wishes = next;
+    statusEl.textContent = DEMO ? `체험 모드 · 소원 ${list.length}개 (이 기기에만 저장)` : `소원 ${list.length}개 · 오너먼트를 눌러 보세요`;
+    statusEl.style.opacity = '1'; if (!DEMO) setTimeout(() => statusEl.style.opacity = '0.45', 4000);
+    renderButtons();
+    if (modal.classList.contains('open')) openModal(currentKey, true);
+  } catch (e) {
+    console.error(e);
+    statusEl.textContent = '소원을 불러오지 못했어요';
+  }
+}
+
+// ---------- 하단 버튼 ----------
+const levelsEl = document.getElementById('levels');
+function renderButtons() {
+  levelsEl.innerHTML = '';
+  [...LEVELS].reverse().forEach(lv => {
+    const b = document.createElement('button');
+    b.className = 'lv-btn';
+    const dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = lv.color; dot.style.color = lv.color;
+    const nm = document.createElement('span'); nm.textContent = lv.name;
+    const ct = document.createElement('span'); ct.className = 'cnt'; ct.textContent = wishes[lv.key].length;
+    b.append(dot, nm, ct);
+    b.onclick = () => openModal(lv.key);
+    levelsEl.appendChild(b);
+  });
+}
+
+// ---------- 모달 ----------
+const modal = document.getElementById('modal');
+const cardsEl = document.getElementById('cards');
+let currentKey = null;
+function openModal(key, silent) {
+  setMode('view');
+  currentKey = key;
+  const lv = LV[key]; const list = wishes[key] || [];
+  document.getElementById('mEmoji').textContent = lv.emoji;
+  document.getElementById('mTitle').textContent = lv.name + '의 소원';
+  document.getElementById('mSub').textContent = `${lv.ornament} · ${list.length} wishes`;
+  cardsEl.innerHTML = list.length ? list.map((w, i) => {
+    const by = [w.grade, banLabel(w.ban), w.author].filter(Boolean).join(' ');
+    return `
+    <div class="card" style="--r:${((i * 37) % 5) - 2}deg;animation-delay:${Math.min(i, 14) * 0.05}s">
+      <span class="tag" style="background:${esc(lv.color)}"></span>
+      <div class="msg">${esc(w.message)}</div>
+      <div class="author">– ${by ? esc(by) : '익명'}</div>
+    </div>`; }).join('') : `<div class="empty">아직 걸린 소원이 없어요</div>`;
+  if (!silent) cardsEl.scrollTop = 0;
+  modal.classList.add('open');
+  const o = ornaments[key]; if (o) o.pulse = 1;
+}
+function closeModal() { modal.classList.remove('open'); currentKey = null; }
+document.getElementById('closeBtn').onclick = closeModal;
+modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+const order = LEVELS.map(l => l.key);
+function step(d) { const i = order.indexOf(currentKey); openModal(order[(i + d + order.length) % order.length]); }
+document.getElementById('prevBtn').onclick = () => step(-1);
+document.getElementById('nextBtn').onclick = () => step(1);
+window.addEventListener('keydown', e => {
+  if (!modal.classList.contains('open')) return;
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'ArrowLeft') step(-1);
+  if (e.key === 'ArrowRight') step(1);
+});
+
+// ---------- 첫 화면 / 모드 ----------
+function setMode(m) { document.body.classList.toggle('mode-home', m === 'home'); }
+setMode('home');
+document.getElementById('goView').onclick = () => setMode('view');
+document.getElementById('goWrite').onclick = () => openWrite();
+document.getElementById('backBtn').onclick = () => { closeModal(); closeWrite(); setMode('home'); };
+
+// ---------- 소원 쓰기 (기본 쓰기 / 관리자 쓰기) ----------
+const wModal = document.getElementById('writeModal'), wPanel = document.getElementById('wPanel'), wBody = document.getElementById('wBody');
+const ss = { get: k => { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch (e) {} } };
+const W = { tab: 'basic', writePw: ss.get('wtWrite'), adminPw: ss.get('wtAdmin'), all: [], filter: 'all', bulk: false, armed: null };
+function openWrite(tab) { if (tab) W.tab = tab; wModal.classList.add('open'); renderWrite(); }
+function closeWrite() { wModal.classList.remove('open'); }
+document.getElementById('wClose').onclick = closeWrite;
+wModal.addEventListener('click', e => { if (e.target === wModal) closeWrite(); });
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && wModal.classList.contains('open')) closeWrite(); });
+
+const levelOpts = sel => LEVEL_ORDER.filter(k => LV[k]).map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(LV[k].emoji + ' ' + LV[k].name)}</option>`).join('');
+function gradeField(level, id = 'fGrade') {
+  const g = GRADES[level] || [];
+  if (!g.length) return `<div class="field" id="${id}Wrap" style="display:none"><select id="${id}"><option value=""></option></select></div>`;
+  return `<div class="field" id="${id}Wrap"><label for="${id}">학년</label><select id="${id}">${g.map(x => `<option>${esc(x)}</option>`).join('')}</select></div>`;
+}
+function bindLevelGrade(lvId = 'fLevel', gId = 'fGrade') {
+  const lv = document.getElementById(lvId);
+  lv.onchange = () => { document.getElementById(gId + 'Wrap').outerHTML = gradeField(lv.value, gId); };
+}
+const tabsHtml = () => `
+  <div class="tabs" role="tablist">
+    <button class="tab ${W.tab === 'basic' ? 'on' : ''}" data-tab="basic">기본 쓰기<small>관리자 승인 후 트리에 올라가요</small></button>
+    <button class="tab ${W.tab === 'admin' ? 'on' : ''}" data-tab="admin">관리자 쓰기<small>바로 올라가요 · 승인 · 목록</small></button>
+  </div>`;
+function bindTabs() { wBody.querySelectorAll('.tab').forEach(b => b.onclick = () => { W.tab = b.dataset.tab; renderWrite(); }); }
+function say(id, text, err) { const el = document.getElementById(id); if (el) { el.className = 'msg ' + (err ? 'err' : 'ok'); el.textContent = text; } }
+
+function renderWrite() {
+  wPanel.classList.toggle('wide', W.tab === 'admin' && !!W.adminPw);
+  document.getElementById('wTitle').textContent = W.tab === 'admin' && W.adminPw ? '관리자 · 소원 관리' : '크리스마스 소원 쓰기';
+  if (W.tab === 'basic' && !W.writePw) return pwForm('basic');
+  if (W.tab === 'admin' && !W.adminPw) return pwForm('admin');
+  W.tab === 'basic' ? basicForm() : adminView();
+}
+function pwForm(kind) {
+  wBody.innerHTML = tabsHtml() + `
+    <div class="pwbox">
+      <p class="lead">${kind === 'admin' ? '관리자 비밀번호를 입력해 주세요.' : '소원 쓰기 비밀번호를 입력해 주세요.'}</p>
+      <div class="field"><label for="fPw">비밀번호</label><input id="fPw" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호" /></div>
+      <button class="btn" id="pwGo">들어가기</button>
+      ${DEMO ? `<p class="hint">체험 모드 비밀번호 · 기본 쓰기 <b>0814</b> · 관리자 <b>6900</b></p>` : ''}
+      <div class="msg" id="pwMsg"></div>
+    </div>`;
+  bindTabs();
+  const go = async () => {
+    const pw = document.getElementById('fPw').value.trim(); if (!pw) return say('pwMsg', '비밀번호를 입력해 주세요.', true);
+    document.getElementById('pwGo').disabled = true; say('pwMsg', '확인 중…');
+    try {
+      if (kind === 'admin') { await API.post({ action: 'verify', password: pw }); W.adminPw = pw; ss.set('wtAdmin', pw); }
+      else { await API.post({ action: 'verifyWrite', writePassword: pw }); W.writePw = pw; ss.set('wtWrite', pw); }
+      renderWrite();
+    } catch (e) { say('pwMsg', e.message, true); document.getElementById('pwGo').disabled = false; }
+  };
+  document.getElementById('pwGo').onclick = go;
+  document.getElementById('fPw').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  setTimeout(() => document.getElementById('fPw')?.focus(), 50);
+}
+function basicForm(prev = {}) {
+  const level = prev.level || 'elem';
+  wBody.innerHTML = tabsHtml() + `
+    <div class="row3">
+      <div class="field"><label for="fLevel">학교급</label><select id="fLevel">${levelOpts(level)}</select></div>
+      ${gradeField(level)}
+      <div class="field"><label for="fBan">반</label><input id="fBan" maxlength="10" inputmode="numeric" placeholder="예: 2" /></div>
+    </div>
+    <div class="field"><label for="fAuthor">이름 <span class="opt">(비우면 '익명' · 예: 김○○)</span></label><input id="fAuthor" maxlength="30" placeholder="이름" /></div>
+    <div class="field"><label for="fMsg">나의 크리스마스 소원</label><textarea id="fMsg" maxlength="300" placeholder="소원을 적어 주세요"></textarea><div class="count"><span id="fCnt">0</span> / 300</div></div>
+    <div class="actions"><button class="btn" id="fSend">소원 보내기 🎁</button><button class="btn ghost" id="fOut">나가기</button></div>
+    <div class="msg" id="fMsgBox"></div>`;
+  bindTabs(); bindLevelGrade();
+  if (prev.grade) { const g = document.getElementById('fGrade'); if (g) g.value = prev.grade; }
+  if (prev.ban) document.getElementById('fBan').value = prev.ban;
+  const ta = document.getElementById('fMsg'); ta.oninput = () => document.getElementById('fCnt').textContent = ta.value.length;
+  document.getElementById('fOut').onclick = () => { W.writePw = ''; ss.set('wtWrite', ''); closeWrite(); };
+  document.getElementById('fSend').onclick = async () => {
+    const level = document.getElementById('fLevel').value, grade = document.getElementById('fGrade').value;
+    const author = document.getElementById('fAuthor').value.trim(), message = ta.value.trim(), ban = document.getElementById('fBan').value.trim();
+    if (!message) return say('fMsgBox', '소원 내용을 적어 주세요.', true);
+    document.getElementById('fSend').disabled = true; say('fMsgBox', '보내는 중…');
+    try {
+      await API.post({ action: 'submit', writePassword: W.writePw, level, grade, ban, author, message });
+      wBody.innerHTML = `
+        <div class="done">
+          <div class="big">🎁</div>
+          <h3>소원이 잘 접수되었어요!</h3>
+          <p>관리자의 승인 이후에 소원이 올라갑니다!</p>
+          <div class="actions center"><button class="btn" id="dMore">소원 하나 더 쓰기</button><button class="btn ghost" id="dTree">트리 보러 가기</button></div>
+        </div>`;
+      document.getElementById('dMore').onclick = () => basicForm({ level, grade, ban });
+      document.getElementById('dTree').onclick = () => { closeWrite(); setMode('view'); };
+    } catch (e) {
+      say('fMsgBox', e.message, true); document.getElementById('fSend').disabled = false;
+      if (/비밀번호/.test(e.message)) { W.writePw = ''; ss.set('wtWrite', ''); }
+    }
+  };
+}
+
+// ---------- 관리자: 바로 쓰기 + 시트형 목록 + 승인 ----------
+function adminView() {
+  wBody.innerHTML = tabsHtml() + `
+    <div class="admin-grid ${W.bulk ? 'bulk' : ''}">
+      <section class="admin-form">
+        <h4>관리자 쓰기 <span class="opt">바로 트리에 올라가요</span></h4>
+        <div class="mini-tabs"><button class="mt ${!W.bulk ? 'on' : ''}" data-b="0">한 개씩</button><button class="mt ${W.bulk ? 'on' : ''}" data-b="1">엑셀로 여러 개 한 번에</button></div>
+        ${W.bulk ? `
+          <ol class="xsteps">
+            <li>양식을 내려받아 <b>순번 · 학교급 · 학년 · 반 · 이름 · 소원</b>을 채워요.</li>
+            <li>채운 엑셀 파일을 첨부하면 자동으로 읽어요.</li>
+            <li>미리보기를 확인하고 「트리에 바로 달기」를 누르면 한 줄씩 각각 올라가요.</li>
+          </ol>
+          <div class="actions"><a class="btn ghost small" id="xTpl" href="wish-template.xlsx" download="소원_입력양식.xlsx">⬇ 엑셀 양식 다운받기</a>
+            <label class="btn ghost small" for="xFile">📎 엑셀 파일 첨부하기</label><input id="xFile" type="file" accept=".xlsx,.xls,.csv" hidden /></div>
+          <div class="drop" id="xDrop">여기로 엑셀 파일을 끌어다 놓아도 돼요</div>
+          <div id="xPrev"></div>`
+        : `
+          <div class="row3">
+            <div class="field"><label for="aLevel">학교급</label><select id="aLevel">${levelOpts('elem')}</select></div>
+            ${gradeField('elem', 'aGrade')}
+            <div class="field"><label for="aBan">반</label><input id="aBan" maxlength="10" inputmode="numeric" placeholder="예: 2" /></div>
+          </div>
+          <div class="field"><label for="aAuthor">이름</label><input id="aAuthor" maxlength="30" placeholder="비우면 익명" /></div>
+          <div class="field"><label for="aMsg">소원</label><textarea id="aMsg" maxlength="300" placeholder="쪽지 내용을 그대로 적어 주세요"></textarea></div>`}
+        <div class="actions"><button class="btn" id="aSave">트리에 바로 달기</button></div>
+        <div class="msg" id="aMsgBox"></div>
+        <div class="sample-box">
+          <h5>예시 소원</h5>
+          <div class="actions"><button class="btn ghost small" id="sMake">예시 소원 만들기</button><button class="btn ghost small" id="sDel">예시 소원 모두 삭제</button></div>
+          <div class="msg" id="sMsg"></div>
+        </div>
+        <button class="btn ghost small" id="aOut">관리자 로그아웃</button>
+      </section>
+      <section class="admin-list">
+        <div class="list-head">
+          <h4>작성된 소원 <span class="opt">학교급 · 학년 순</span></h4>
+          <button class="btn ghost small" id="aReload">새로고침</button>
+        </div>
+        <div class="chips" id="aChips"></div>
+        <div class="sheet-wrap"><table class="sheet"><thead><tr><th></th><th>상태</th><th>학교급</th><th>학년</th><th>반</th><th>이름</th><th>소원</th><th>작성</th><th>작성일</th><th>관리</th></tr></thead><tbody id="aBody"><tr><td colspan="10" class="loading">불러오는 중…</td></tr></tbody></table></div>
+        <div class="msg" id="aListMsg"></div>
+      </section>
+    </div>`;
+  bindTabs();
+  if (W.bulk) bindExcel(); else bindLevelGrade('aLevel', 'aGrade');
+  document.getElementById('sMake').onclick = makeSamples;
+  document.getElementById('sDel').onclick = e => deleteSamples(e.currentTarget);
+  wBody.querySelectorAll('.mt').forEach(b => b.onclick = () => { W.bulk = b.dataset.b === '1'; adminView(); });
+  document.getElementById('aOut').onclick = () => { W.adminPw = ''; ss.set('wtAdmin', ''); renderWrite(); };
+  document.getElementById('aReload').onclick = loadAdmin;
+  document.getElementById('aSave').onclick = async () => {
+    let items;
+    if (W.bulk) {
+      items = (W.xl || []).filter(r => !r.err).map(({ level, grade, ban, author, message }) => ({ level, grade, ban, author, message }));
+      if (!items.length) return say('aMsgBox', '먼저 엑셀 파일을 첨부해 주세요. (올릴 수 있는 줄이 없어요)', true);
+    } else {
+      const level = document.getElementById('aLevel').value, grade = document.getElementById('aGrade').value;
+      items = [{ level, grade, ban: document.getElementById('aBan').value.trim(), author: document.getElementById('aAuthor').value.trim(), message: document.getElementById('aMsg').value.trim() }].filter(x => x.message);
+    }
+    if (!items.length) return say('aMsgBox', '소원 내용을 입력해 주세요.', true);
+    document.getElementById('aSave').disabled = true; say('aMsgBox', '저장 중…');
+    try {
+      let added = 0;   // 200줄씩 나눠서 저장 (줄마다 소원 하나)
+      for (let i = 0; i < items.length; i += 200) {
+        const part = items.slice(i, i + 200);
+        const res = await API.post({ action: 'add', password: W.adminPw, level: part[0].level, grade: part[0].grade, items: part });
+        added += res.added || 0; if (items.length > 200) say('aMsgBox', `저장 중… ${added} / ${items.length}`);
+      }
+      const r = { added };
+      say('aMsgBox', W.bulk ? `✅ 소원 ${r.added}개를 하나씩 트리에 달았어요.` : `✅ ${LV[items[0].level].name} ${items[0].grade} 소원을 트리에 달았어요.`);
+      if (W.bulk) { W.xl = null; document.getElementById('xPrev').innerHTML = ''; }
+      else { document.getElementById('aMsg').value = ''; document.getElementById('aAuthor').value = ''; }
+      loadAdmin(); loadWishes();
+    } catch (e) { say('aMsgBox', e.message, true); }
+    finally { const b = document.getElementById('aSave'); if (b) b.disabled = false; }
+  };
+  loadAdmin();
+}
+// ---------- 엑셀로 여러 개 한 번에 ----------
+let xlsxLib = null;
+function loadXLSX() {   // 필요할 때만 SheetJS 불러오기
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (xlsxLib) return xlsxLib;
+  xlsxLib = new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    sc.onload = () => res(window.XLSX); sc.onerror = () => { xlsxLib = null; rej(new Error('엑셀 읽기 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.')); };
+    document.head.appendChild(sc);
+  });
+  return xlsxLib;
+}
+const EXAMPLE_MSGS = ['눈이 많이 와서 눈사람 만들고 싶어요', '바리스타 자격증 꼭 따고 싶어요', '모두 건강한 한 해가 되기를!'];
+const LEVEL_ALIAS = { '유치원': 'kinder', '유치': 'kinder', '유': 'kinder', '초등': 'elem', '초등학교': 'elem', '초': 'elem', '중등': 'middle', '중학교': 'middle', '중': 'middle',
+  '고등': 'high', '고등학교': 'high', '고': 'high', '청각': 'deaf', '전공과': 'major', '전공': 'major', '교직원': 'staff', '교사': 'staff', '선생님': 'staff', '교장': 'principal', '교장선생님': 'principal' };
+function toLevel(v) {
+  v = String(v ?? '').replace(/\s/g, ''); if (!v) return '';
+  if (LEVEL_ALIAS[v]) return LEVEL_ALIAS[v];
+  const hit = LEVELS.find(l => l.name.replace(/\s/g, '') === v || l.key === v.toLowerCase()); return hit ? hit.key : '';
+}
+function toGrade(level, v) {
+  v = String(v ?? '').trim(); if (!v) return '';
+  const list = GRADES[level] || [];
+  if (list.includes(v)) return v;
+  const n = (v.match(/\d+/) || [])[0];
+  if (n) { const m = list.find(x => (x.match(/\d+/) || [])[0] === n); if (m) return m; }
+  const m2 = list.find(x => x.startsWith(v) || v.startsWith(x)); return m2 || v;
+}
+function bindExcel() {
+  const input = document.getElementById('xFile'), drop = document.getElementById('xDrop');
+  input.onchange = () => { if (input.files[0]) readExcel(input.files[0]); input.value = ''; };
+  ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('on'); }));
+  ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('on'); }));
+  drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) readExcel(f); });
+  if (W.xl) renderXlPreview();
+}
+async function readExcel(file) {
+  const box = document.getElementById('xPrev'); box.innerHTML = '<p class="hint">파일을 읽는 중…</p>';
+  try {
+    const XLSX = await loadXLSX();
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    const ws = wb.Sheets['소원목록'] || wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });
+    // 머리글 줄 찾기 (학교급 + 소원)
+    const norm = x => String(x).replace(/\s/g, '');
+    const hi = rows.findIndex(r => r.some(c => norm(c) === '학교급') && r.some(c => /^소원/.test(norm(c))));
+    if (hi < 0) throw new Error("머리글(순번 · 학교급 · 학년 · 반 · 이름 · 소원)을 찾지 못했어요. 양식 파일을 사용해 주세요.");
+    const H = rows[hi].map(norm);
+    const col = (...names) => H.findIndex(h => names.some(n => h === n || h.startsWith(n)));
+    const C = { no: col('순번', '번호'), level: col('학교급'), grade: col('학년'), ban: col('반'), name: col('이름', '성명'), msg: col('소원') };
+    const out = [];
+    rows.slice(hi + 1).forEach((r, i) => {
+      const get = k => C[k] >= 0 ? String(r[C[k]] ?? '').trim() : '';
+      const message = get('msg'), rawLevel = get('level');
+      if (!message && !rawLevel && !get('name')) return;            // 빈 줄
+      if (get('no') === '예시' || EXAMPLE_MSGS.includes(message)) return;   // 양식의 예시 줄
+      const level = toLevel(rawLevel);
+      const item = { no: get('no') || String(i + 1), rawLevel, level, grade: level ? toGrade(level, get('grade')) : get('grade'), ban: get('ban').replace(/반$/, ''), author: get('name').slice(0, 30), message: message.slice(0, 300) };
+      if (!message) item.err = '소원이 비어 있어요';
+      else if (!level) item.err = `학교급 '${rawLevel || '빈칸'}'을 알 수 없어요`;
+      out.push(item);
+    });
+    if (!out.length) throw new Error('파일에 소원이 적힌 줄이 없어요.');
+    W.xl = out; W.xlName = file.name; renderXlPreview();
+  } catch (e) { W.xl = null; box.innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+}
+function renderXlPreview() {
+  const box = document.getElementById('xPrev'); if (!box || !W.xl) return;
+  const ok = W.xl.filter(r => !r.err).length, bad = W.xl.length - ok;
+  box.innerHTML = `
+    <p class="xsum">📄 ${esc(W.xlName)} · <b>${ok}개</b> 올릴 수 있어요${bad ? ` · <span class="bad">${bad}줄은 확인이 필요해요(건너뜀)</span>` : ''}</p>
+    <div class="sheet-wrap xwrap"><table class="sheet"><thead><tr><th>순번</th><th>학교급</th><th>학년</th><th>반</th><th>이름</th><th>소원</th></tr></thead><tbody>
+    ${W.xl.map(r => `<tr class="${r.err ? 'bad' : ''}"><td class="rn">${esc(r.no)}</td><td class="nw">${esc(r.level ? LV[r.level].name : r.rawLevel)}</td><td class="nw">${esc(r.grade)}</td><td class="nw">${esc(banLabel(r.ban))}</td><td class="nw">${esc(r.author) || '<span class="dim">익명</span>'}</td><td class="m">${esc(r.message)}${r.err ? `<div class="why">⚠ ${esc(r.err)}</div>` : ''}</td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+async function makeSamples() {
+  const b = document.getElementById('sMake'); b.disabled = true; say('sMsg', '만드는 중…');
+  try {
+    const items = SAMPLE.map(([level, grade, author, message, status]) => ({ level, grade, author, message, status }));
+    const r = await API.post({ action: 'addSamples', password: W.adminPw, level: items[0].level, grade: '', items });
+    say('sMsg', `✅ 예시 소원 ${r.added}개를 만들었어요. (작성: 예시)`); loadAdmin(); loadWishes();
+  } catch (e) { say('sMsg', e.message, true); }
+  finally { b.disabled = false; }
+}
+async function deleteSamples(b) {
+  if (!b.classList.contains('confirm')) {   // 두 번 눌러야 삭제
+    b.classList.add('confirm'); b.textContent = '정말 모두 삭제?';
+    setTimeout(() => { if (b.isConnected) { b.classList.remove('confirm'); b.textContent = '예시 소원 모두 삭제'; } }, 3000);
+    return;
+  }
+  b.disabled = true; say('sMsg', '삭제 중…');
+  try {
+    const r = await API.post({ action: 'deleteSamples', password: W.adminPw });
+    say('sMsg', `🗑 예시 소원 ${r.deleted}개를 삭제했어요.`); loadAdmin(); loadWishes();
+  } catch (e) { say('sMsg', e.message, true); }
+  finally { b.disabled = false; b.classList.remove('confirm'); b.textContent = '예시 소원 모두 삭제'; }
+}
+async function loadAdmin() {
+  try {
+    const r = await API.post({ action: 'adminList', password: W.adminPw });
+    W.all = sortWishes(r.wishes || []); renderSheet(); say('aListMsg', '');
+  } catch (e) {
+    say('aListMsg', e.message, true);
+    if (/비밀번호/.test(e.message)) { W.adminPw = ''; ss.set('wtAdmin', ''); renderWrite(); }
+  }
+}
+function renderSheet() {
+  const nP = W.all.filter(w => w.status === 'pending').length, nA = W.all.length - nP;
+  const chips = [['all', `전체 ${W.all.length}`], ['pending', `승인 대기 ${nP}`], ['approved', `승인됨 ${nA}`]];
+  document.getElementById('aChips').innerHTML = chips.map(([k, t]) => `<button class="chip ${W.filter === k ? 'on' : ''} ${k === 'pending' && nP ? 'alert' : ''}" data-k="${k}">${t}</button>`).join('');
+  document.getElementById('aChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { W.filter = b.dataset.k; renderSheet(); });
+  const rows = W.all.filter(w => W.filter === 'all' || w.status === W.filter);
+  const body = document.getElementById('aBody');
+  body.innerHTML = rows.length ? rows.map((w, i) => `
+    <tr class="${w.status === 'pending' ? 'pending' : ''}">
+      <td class="rn">${i + 1}</td>
+      <td>${w.status === 'pending' ? '<span class="pill p">승인 대기</span>' : '<span class="pill a">승인됨</span>'}</td>
+      <td class="nw">${esc(LV[w.level] ? LV[w.level].name : w.level)}</td>
+      <td class="nw">${esc(w.grade)}</td>
+      <td class="nw">${esc(banLabel(w.ban))}</td>
+      <td class="nw">${esc(w.author) || '<span class="dim">익명</span>'}</td>
+      <td class="m">${esc(w.message)}</td>
+      <td class="nw dim">${w.source === 'basic' ? '기본' : w.source === 'admin' ? '관리자' : w.source === 'sample' ? '예시' : '시트'}</td>
+      <td class="nw dim">${esc(String(w.createdAt || '').slice(5))}</td>
+      <td class="nw">${w.status === 'pending'
+        ? `<button class="sbtn ok" data-act="approve" data-id="${esc(w.id)}">승인</button>`
+        : `<button class="sbtn" data-act="hide" data-id="${esc(w.id)}">숨기기</button>`}<button class="sbtn del" data-act="delete" data-id="${esc(w.id)}">삭제</button></td>
+    </tr>`).join('') : `<tr><td colspan="10" class="loading">해당하는 소원이 없어요</td></tr>`;
+  body.querySelectorAll('.sbtn').forEach(b => b.onclick = () => sheetAction(b));
+}
+async function sheetAction(b) {
+  const id = b.dataset.id, act = b.dataset.act;
+  if (act === 'delete' && W.armed !== id) {   // 두 번 눌러야 삭제
+    W.armed = id; b.classList.add('confirm'); b.textContent = '정말 삭제?';
+    setTimeout(() => { if (W.armed === id) { W.armed = null; if (b.isConnected) { b.classList.remove('confirm'); b.textContent = '삭제'; } } }, 3000);
+    return;
+  }
+  b.disabled = true; W.armed = null;
+  try {
+    if (act === 'delete') await API.post({ action: 'delete', password: W.adminPw, id });
+    else await API.post({ action: 'setStatus', password: W.adminPw, id, status: act === 'approve' ? 'approved' : 'pending' });
+    const w = W.all.find(x => String(x.id) === id);
+    if (act === 'delete') W.all = W.all.filter(x => String(x.id) !== id); else if (w) w.status = act === 'approve' ? 'approved' : 'pending';
+    renderSheet(); loadWishes();
+  } catch (e) { say('aListMsg', e.message, true); b.disabled = false; }
+}
+
+// ---------- 클릭 / 호버 ----------
+const ray = new THREE.Raycaster(); const ptr = new THREE.Vector2();
+let downAt = null, hoverKey = null, spinVel = 0.12;
+function pick(ev) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.x = ((ev.clientX - r.left) / r.width) * 2 - 1; ptr.y = -((ev.clientY - r.top) / r.height) * 2 + 1;
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(hitTargets, false)[0];
+  return hit ? hit.object.userData.level : null;
+}
+// 드래그 = 카메라가 트리를 중심으로 공전 (OrbitControls, 좌우만). 트리는 계속 자전.
+renderer.domElement.addEventListener('pointerdown', e => { downAt = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+// 키보드 ← → 로도 장면 돌리기
+let orbitVel = 0;
+window.addEventListener('keydown', e => {
+  if (modal.classList.contains('open')) return;
+  if (e.key === 'ArrowLeft') orbitVel = 1.6;
+  if (e.key === 'ArrowRight') orbitVel = -1.6;
+});
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!downAt) return;
+  const isClick = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 10 && performance.now() - downAt.t < 600;
+  if (isClick) { const k = pick(e); if (k) openModal(k); }
+  downAt = null;
+});
+renderer.domElement.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || e.buttons) return;
+  hoverKey = pick(e); renderer.domElement.style.cursor = hoverKey ? 'pointer' : 'grab';
+});
+
+// ---------- 음악 / 회전 ----------
+const bgm = document.getElementById('bgm'); bgm.volume = 0;
+const musicBtn = document.getElementById('musicBtn');
+const NOTE = '<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>';
+const NOTE_OFF = '<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path d="M3 3l18 18"/></svg>';
+musicBtn.innerHTML = NOTE_OFF;
+function fadeTo(v, ms = 1200) { const s = bgm.volume, t0 = performance.now(); const f = () => { const k = Math.min(1, (performance.now() - t0) / ms); bgm.volume = s + (v - s) * k; if (k < 1) requestAnimationFrame(f); else if (v === 0) bgm.pause(); }; f(); }
+musicBtn.onclick = async () => {
+  if (bgm.paused) { try { await bgm.play(); fadeTo(0.6); musicBtn.innerHTML = NOTE; } catch (e) { console.warn(e); } }
+  else { fadeTo(0, 700); musicBtn.innerHTML = NOTE_OFF; }
+};
+let spinning = true;
+const spinBtn = document.getElementById('spinBtn');
+spinBtn.onclick = () => {
+  spinning = !spinning;
+  spinBtn.innerHTML = spinning ? '<svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>';
+};
+
+// ---------- 애니메이션 ----------
+const clock = new THREE.Clock();
+function animate() {
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  const paused = modal.classList.contains('open') || wModal.classList.contains('open') || !spinning;
+  spinVel += ((paused ? 0 : 0.12) - spinVel) * 0.04;     // 트리 자전 (부드럽게 멈추고 출발)
+  tree.rotation.y += dt * spinVel;
+  // 키보드 공전
+  if (Math.abs(orbitVel) > 0.001) {
+    const off = camera.position.clone().sub(controls.target).applyAxisAngle(UP, orbitVel * dt);
+    camera.position.copy(controls.target).add(off); orbitVel *= 0.94;
+  }
+  // 어느 방향에서 보든 트리 앞쪽이 따뜻하게 밝도록 조명이 카메라 쪽을 따라감
+  const toCam = camera.position.clone().setY(0).normalize();
+  treeGlow.position.set(toCam.x * 1.4, 3.0, toCam.z * 1.4);
+  frontWarm.position.set(toCam.x * 4.5, 1.6, toCam.z * 4.5);
+  twinkle(t);
+
+  Object.entries(ornaments).forEach(([k, o], i) => {
+    o.hover += ((hoverKey === k ? 1 : 0) - o.hover) * 0.12;
+    o.pulse = Math.max(0, o.pulse - dt * 1.4);
+    o.obj.scale.setScalar(o.base * (1 + 0.15 * o.hover + 0.22 * Math.sin(o.pulse * Math.PI)));
+    if (k === 'principal') { o.obj.rotation.y = t * 0.6; o.obj.userData.glow.material.opacity = 0.25 + 0.08 * Math.sin(t * 1.6); }
+    else o.obj.rotation.z = Math.sin(t * 1.2 + i) * 0.07;
+    if (o.obj.userData.swing) o.obj.userData.swing.rotation.z = Math.sin(t * 2.6) * 0.22;
+    if (o.obj.userData.flame) { const f = 1 + 0.15 * Math.sin(t * 13) + 0.1 * Math.sin(t * 7.3); o.obj.userData.flame.scale.set(f, f * 1.1, f); o.obj.userData.glow.material.opacity = 0.55 + 0.2 * Math.sin(t * 9); }
+    o.label.material.color.setScalar(0.9 + 0.1 * o.hover);
+  });
+
+  const R = 4.6, sa = t * 0.16;
+  santa.position.set(Math.cos(sa) * R, Math.abs(Math.sin(t * 5)) * 0.04, Math.sin(sa) * R);
+  santa.rotation.y = -sa;
+  santa.userData.legs.forEach((l, i) => l.rotation.x = Math.sin(t * 5 + i * Math.PI) * 0.45);
+  santa.userData.arms.forEach((a, i) => a.rotation.x = Math.sin(t * 5 + i * Math.PI + Math.PI) * 0.35);
+  const ra = sa + 0.36;
+  rudolph.position.set(Math.cos(ra) * R, Math.abs(Math.sin(t * 6)) * 0.08, Math.sin(ra) * R);
+  rudolph.rotation.y = -ra;
+  rudolph.userData.legs.forEach((l, i) => l.rotation.x = Math.sin(t * 6 + (i % 2 ? Math.PI : 0) + (i > 1 ? Math.PI / 2 : 0)) * 0.4);
+  const nb = 1.6 + 1.4 * (0.5 + 0.5 * Math.sin(t * 3)); rudolph.userData.noseM.color.setRGB(nb, 0.08, 0.06);
+
+  snowman.rotation.z = Math.sin(t * 1.3) * 0.035;
+  snowman.userData.armR.rotation.z = -1.0 - 0.45 * (0.5 + 0.5 * Math.sin(t * 4));
+  snowman2.rotation.z = Math.sin(t * 1.5 + 1) * 0.04;
+  snowman2.userData.armR.rotation.z = -1.0 - 0.45 * (0.5 + 0.5 * Math.sin(t * 3.4 + 1));
+  gifts.forEach((g, i) => { const p = (t * 0.5 + i * 0.41) % 4; g.position.y = p < 0.35 ? Math.sin(p / 0.35 * Math.PI) * 0.12 : 0; });
+
+  candles.forEach(c => { const f = 0.85 + 0.15 * Math.sin(t * 11 + c.seed) + 0.08 * Math.sin(t * 23 + c.seed * 2); c.fl.scale.set(f, 1.9 * f, f); c.gl.material.opacity = 0.45 * f; c.light.intensity = 2.2 * f; });
+  treeGlow.intensity = 9 + 1 * Math.sin(t * 1.3);
+
+  const dp = dustGeo.attributes.position.array;
+  for (let i = 0; i < dustN; i++) { dp[i*3+1] += dustV[i] * dt * 0.5; dp[i*3] += Math.sin(t * 0.4 + i) * dt * 0.05; if (dp[i*3+1] > 9) dp[i*3+1] = 0; }
+  dustGeo.attributes.position.needsUpdate = true;
+  bokeh.forEach(b => { b.s.position.x = b.base.x + Math.sin(t * b.sp + b.ph) * 0.25; b.s.position.y = b.base.y + Math.cos(t * b.sp * 0.8 + b.ph) * 0.18; });
+
+  finish.uniforms.uTime.value = t;
+  controls.update();
+  composer.render();
+  requestAnimationFrame(animate);
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight); composer.setSize(window.innerWidth, window.innerHeight);
+  bloom.resolution.set(window.innerWidth * Q.bloomScale, window.innerHeight * Q.bloomScale);
+  finish.uniforms.uAspect.value = window.innerWidth / window.innerHeight;
+  fitCamera();
+});
+
+renderButtons();
+loadWishes();
+setInterval(loadWishes, Math.max(15, CFG.REFRESH_SECONDS || 60) * 1000);
+const relabel = () => Object.entries(ornaments).forEach(([k, o]) => {
+  const fresh = makeLabel(LV[k].name); o.label.material.map.dispose(); o.label.material.map = fresh.material.map; o.label.material.needsUpdate = true;
+});
+if (document.fonts) document.fonts.load('54px "Gowun Batang"').then(relabel).catch(() => {});
+animate();
+setTimeout(() => document.getElementById('loader').classList.add('hide'), 600);
+</script>
+</body>
+</html>
