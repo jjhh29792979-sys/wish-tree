@@ -298,7 +298,7 @@
   <div class="home" id="home">
     <div class="home-hint">What would you like to do?</div>
     <button class="choice" id="goView"><span class="box"></span><span>크리스마스 소원 확인하기<small>오너먼트나 아래 분류표를 눌러 소원을 읽어요</small></span></button>
-    <button class="choice" id="goWrite"><span class="box"></span><span>크리스마스 소원 쓰기<small>비밀번호를 입력하고 나의 소원을 적어요</small></span></button>
+    <button class="choice" id="goWrite"><span class="box"></span><span>크리스마스 소원 쓰기<small>나의 크리스마스 소원을 적어요</small></span></button>
   </div>
   <button class="back-btn" id="backBtn">‹ 처음으로</button>
 
@@ -861,7 +861,7 @@ const remoteApi = {
     const d = await r.json(); if (!d.ok) throw new Error(d.error || '요청 실패'); return d;
   }
 };
-// 체험 모드: 서버 없이 이 브라우저에만 저장 (비밀번호: 기본 0814 / 관리자 6900)
+// 체험 모드: 서버 없이 이 브라우저에만 저장 (기본 쓰기: 비밀번호 없음 / 관리자: 0814)
 const demoApi = (() => {
   let db = null;
   const load = () => {
@@ -871,8 +871,8 @@ const demoApi = (() => {
     return db;
   };
   const save = () => { try { localStorage.setItem('wishTreeDemo3', JSON.stringify(db)); } catch (e) {} };
-  const admin = pw => { if (pw !== '6900') throw new Error('비밀번호가 틀렸어요.'); };
-  const write = pw => { if (pw !== '0814' && pw !== '6900') throw new Error('비밀번호가 틀렸어요.'); };
+  const admin = pw => { if (pw !== '0814') throw new Error('비밀번호가 틀렸어요.'); };
+  const write = () => {};   // 기본 쓰기는 비밀번호 없음
   const mk = (it, level, grade, status, source) => {
     const message = String(it.message || '').trim().slice(0, 300);
     if (!message) throw new Error('소원 내용을 입력해 주세요.');
@@ -999,7 +999,7 @@ function bindLevelGrade(lvId = 'fLevel', gId = 'fGrade') {
 }
 const tabsHtml = () => `
   <div class="tabs" role="tablist">
-    <button class="tab ${W.tab === 'basic' ? 'on' : ''}" data-tab="basic">기본 쓰기<small>관리자 승인 후 트리에 올라가요</small></button>
+    <button class="tab ${W.tab === 'basic' ? 'on' : ''}" data-tab="basic">기본 쓰기<small>누구나 · 관리자 승인 후 트리에 올라가요</small></button>
     <button class="tab ${W.tab === 'admin' ? 'on' : ''}" data-tab="admin">관리자 쓰기<small>바로 올라가요 · 승인 · 목록</small></button>
   </div>`;
 function bindTabs() { wBody.querySelectorAll('.tab').forEach(b => b.onclick = () => { W.tab = b.dataset.tab; renderWrite(); }); }
@@ -1008,7 +1008,6 @@ function say(id, text, err) { const el = document.getElementById(id); if (el) { 
 function renderWrite() {
   wPanel.classList.toggle('wide', W.tab === 'admin' && !!W.adminPw);
   document.getElementById('wTitle').textContent = W.tab === 'admin' && W.adminPw ? '관리자 · 소원 관리' : '크리스마스 소원 쓰기';
-  if (W.tab === 'basic' && !W.writePw) return pwForm('basic');
   if (W.tab === 'admin' && !W.adminPw) return pwForm('admin');
   W.tab === 'basic' ? basicForm() : adminView();
 }
@@ -1018,7 +1017,7 @@ function pwForm(kind) {
       <p class="lead">${kind === 'admin' ? '관리자 비밀번호를 입력해 주세요.' : '소원 쓰기 비밀번호를 입력해 주세요.'}</p>
       <div class="field"><label for="fPw">비밀번호</label><input id="fPw" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호" /></div>
       <button class="btn" id="pwGo">들어가기</button>
-      ${DEMO ? `<p class="hint">체험 모드 비밀번호 · 기본 쓰기 <b>0814</b> · 관리자 <b>6900</b></p>` : ''}
+      ${DEMO ? `<p class="hint">체험 모드 관리자 비밀번호 · <b>0814</b></p>` : ''}
       <div class="msg" id="pwMsg"></div>
     </div>`;
   bindTabs();
@@ -1051,14 +1050,14 @@ function basicForm(prev = {}) {
   if (prev.grade) { const g = document.getElementById('fGrade'); if (g) g.value = prev.grade; }
   if (prev.ban) document.getElementById('fBan').value = prev.ban;
   const ta = document.getElementById('fMsg'); ta.oninput = () => document.getElementById('fCnt').textContent = ta.value.length;
-  document.getElementById('fOut').onclick = () => { W.writePw = ''; ss.set('wtWrite', ''); closeWrite(); };
+  document.getElementById('fOut').onclick = () => closeWrite();
   document.getElementById('fSend').onclick = async () => {
     const level = document.getElementById('fLevel').value, grade = document.getElementById('fGrade').value;
     const author = document.getElementById('fAuthor').value.trim(), message = ta.value.trim(), ban = document.getElementById('fBan').value.trim();
     if (!message) return say('fMsgBox', '소원 내용을 적어 주세요.', true);
     document.getElementById('fSend').disabled = true; say('fMsgBox', '보내는 중…');
     try {
-      await API.post({ action: 'submit', writePassword: W.writePw, level, grade, ban, author, message });
+      await API.post({ action: 'submit', level, grade, ban, author, message });
       wBody.innerHTML = `
         <div class="done">
           <div class="big">🎁</div>
