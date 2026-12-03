@@ -9,6 +9,9 @@
 window.WISH_CONFIG = {
   APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbzfoLECTX9HCxNPddlDf5MbD7SuCn0R_4Vp0W9YG25L-Ln9iqF2aJUCgEgNFGuLTrJ_4Q/exec',
 
+  // 실제 사이트 주소 (미리보기에서 '실제 소원 트리 열기' 버튼에 쓰임)
+  SITE_URL: 'https://jjhh29792979-sys.github.io/wish-tree/',
+
   // 트리 페이지가 소원을 다시 불러오는 간격(초)
   REFRESH_SECONDS: 60,
 
