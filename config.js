@@ -3,11 +3,11 @@
 //  ▶ Apps Script 웹 앱을 배포한 뒤, 아래 APPS_SCRIPT_URL에
 //    끝이 /exec 로 끝나는 주소를 붙여넣으세요.
 //  ▶ 비워 두면 '체험 모드'로 작동합니다 (이 기기 브라우저에만 저장,
-//    기본 쓰기는 비밀번호 없음 / 체험용 관리자 비밀번호 0814).
+//    기본 쓰기는 비밀번호 없음 / 체험용 관리자 비밀번호 0000).
 //  ※ 실제 비밀번호는 여기에 적지 않습니다. (Apps Script 스크립트 속성에 저장)
 // =====================================================
 window.WISH_CONFIG = {
-  APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbzfoLECTX9HCxNPddlDf5MbD7SuCn0R_4Vp0W9YG25L-Ln9iqF2aJUCgEgNFGuLTrJ_4Q/exec',
+  APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwY1dTLHAUZjoUt69kjcoP4nEPNgRxkSNIpcnV4EwEHrnemyQf16ifn-mr0vLuV0c3FEQ/exec',
 
   // 실제 사이트 주소 (미리보기에서 '실제 소원 트리 열기' 버튼에 쓰임)
   SITE_URL: 'https://jjhh29792979-sys.github.io/wish-tree/',

@@ -875,7 +875,7 @@ const remoteApi = {
     const d = await r.json(); if (!d.ok) throw new Error(d.error || '요청 실패'); return d;
   }
 };
-// 체험 모드: 서버 없이 이 브라우저에만 저장 (기본 쓰기: 비밀번호 없음 / 관리자: 0814)
+// 체험 모드: 서버 없이 이 브라우저에만 저장 (기본 쓰기: 비밀번호 없음 / 체험용 관리자: 0000 — 실제 비밀번호와 무관)
 const demoApi = (() => {
   let db = null;
   const load = () => {
@@ -885,7 +885,7 @@ const demoApi = (() => {
     return db;
   };
   const save = () => { try { localStorage.setItem('wishTreeDemo3', JSON.stringify(db)); } catch (e) {} };
-  const admin = pw => { if (pw !== '0814') throw new Error('비밀번호가 틀렸어요.'); };
+  const admin = pw => { if (pw !== '0000') throw new Error('비밀번호가 틀렸어요.'); };
   const write = () => {};   // 기본 쓰기는 비밀번호 없음
   const mk = (it, level, grade, status, source) => {
     const message = String(it.message || '').trim().slice(0, 300);
