@@ -145,6 +145,14 @@
   .choice:hover .box::after, .choice:focus-visible .box::after { opacity: 1; }
   .choice small { display: block; font-size: 12px; color: rgba(243,230,207,.62); margin-top: 4px; }
   body.mode-home .levels, body.mode-home .back-btn { display: none; }
+  body:not(.mode-home) .admin-btn { display: none; }
+  .admin-btn {
+    position: fixed; right: 16px; bottom: 16px; z-index: 6; padding: 9px 15px; border-radius: 999px;
+    border: 1px solid rgba(233,201,143,.35); background: rgba(20,14,10,.5); color: rgba(248,236,214,.8);
+    font-family: inherit; font-size: 14px; cursor: pointer; backdrop-filter: blur(8px); opacity: 0; animation: fadeIn 1.6s 1.6s ease forwards;
+  }
+  .admin-btn:hover, .admin-btn:focus-visible { background: rgba(90,60,30,.65); color: #f8ecd6; border-color: #e9c98f; outline: none; }
+  .lead-note { margin: -4px 0 16px; font-size: 14px; color: rgba(243,230,207,.7); }
   body:not(.mode-home) .home { display: none; }
   .back-btn {
     position: fixed; left: 16px; top: 16px; z-index: 6; padding: 10px 16px; border-radius: 999px;
@@ -173,9 +181,16 @@
     background: rgba(255,255,255,.05); border: 1px solid rgba(233,201,143,.3); border-radius: 10px;
   }
   .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: #e9c98f; background: rgba(255,255,255,.08); }
-  .field select { background: #fff; color: #2b2118; border-color: #e9c98f; }
-  .field select:focus { background: #fff; }
-  .field select option { color: #2b2118; background: #fff; }
+  /* 드롭다운: 창과 같은 어두운 색 + 흰 글씨 (펼친 목록도 같은 색) */
+  .field select, .brow select {
+    -webkit-appearance: none; appearance: none; cursor: pointer;
+    background-color: #2a1f17; color: #f8ecd6; border: 1px solid rgba(233,201,143,.45);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23e9c98f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center; padding-right: 34px;
+  }
+  .field select:focus, .brow select:focus { background-color: #352820; border-color: #e9c98f; }
+  .field select option, .brow select option { color: #f8ecd6; background: #2a1f17; }
+  .field select option:checked, .brow select option:checked { background: #5a3e22; color: #fff; }
   .field textarea { min-height: 140px; resize: vertical; line-height: 1.45; font-family: 'Gaegu', cursive; font-size: 22px; font-weight: 700; }
   .count { text-align: right; font-size: 13px; color: rgba(243,230,207,.5); margin-top: 4px; }
   .row2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; }
@@ -209,7 +224,7 @@
   .brows { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; max-height: 46vh; overflow-y: auto; padding-right: 2px; }
   .brow { border: 1px solid rgba(233,201,143,.3); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; background: rgba(255,255,255,.03); }
   .brow-top { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr) 34px; gap: 6px; }
-  .brow select { background: #fff; color: #2b2118; border: 1px solid #e9c98f; border-radius: 8px; padding: 7px 8px; font-family: inherit; font-size: 15px; }
+  .brow select { border-radius: 8px; padding: 7px 34px 7px 8px; font-family: inherit; font-size: 15px; }
   .brow input, .brow textarea { width: 100%; padding: 8px 10px; font-family: inherit; font-size: 15px; color: #f3e6cf; background: rgba(255,255,255,.05); border: 1px solid rgba(233,201,143,.3); border-radius: 8px; }
   .brow textarea { font-family: 'Gaegu', cursive; font-size: 18px; resize: vertical; }
   .bx { border: 1px solid rgba(233,201,143,.35); background: transparent; color: #f3e6cf; border-radius: 8px; cursor: pointer; }
@@ -241,8 +256,28 @@
   .sheet .loading { text-align: center; color: #8f8270; padding: 28px; }
   .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12.5px; white-space: nowrap; }
   .pill.p { background: #ffd98a; color: #6a4a00; } .pill.a { background: #cdebd3; color: #1d5a32; }
+  .egg-bubble { position: fixed; left: 0; top: 0; z-index: 6; pointer-events: none; max-width: 230px; padding: 10px 14px; border-radius: 16px;
+    background: #fbf3e2; color: #3a2414; font: 700 16px/1.45 'Gowun Batang', 'Nanum Myeongjo', serif; text-align: center; word-break: keep-all;
+    border: 2px solid #e0b45a; box-shadow: 0 8px 24px rgba(0,0,0,.45), 0 0 18px rgba(255,200,120,.25);
+    transform: translate(-50%, calc(-100% - 14px)) scale(.6); opacity: 0; transition: opacity .25s ease, transform .3s cubic-bezier(.3,1.6,.5,1); }
+  .egg-bubble.show { opacity: 1; transform: translate(-50%, calc(-100% - 14px)) scale(1); }
+  .egg-bubble::after { content: ''; position: absolute; left: 50%; bottom: -10px; width: 16px; height: 16px; background: #fbf3e2;
+    border-right: 2px solid #e0b45a; border-bottom: 2px solid #e0b45a; transform: translateX(-50%) rotate(45deg); }
+  .egg-bubble .who { display: block; font-size: 12px; color: #a0702c; margin-bottom: 2px; letter-spacing: .02em; }
+  @media (max-width: 640px) { .egg-bubble { max-width: 190px; font-size: 14px; padding: 8px 11px; } }
   .sbtn { padding: 5px 10px; border-radius: 6px; border: 1px solid #c9b48c; background: #fff; color: #2b2118; font-size: 13px; cursor: pointer; margin: 1px 2px; white-space: nowrap; font-family: inherit; }
   .sbtn.ok { background: #1d5a32; color: #fff; border-color: #1d5a32; }
+  .sbtn.edit { background: #f3e6cf; }
+  tr.editing > td { background: rgba(233,201,143,.10) !important; }
+  .erow > td { background: #2a1f17 !important; padding: 14px 16px !important; border-top: 2px solid #e9c98f; }
+  .eform { display: grid; gap: 10px; max-width: 760px; }
+  .eform .row4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .eform .field { margin: 0; min-width: 0; }
+  .eform label { color: #e9c98f; }
+  .eform input, .eform textarea { width: 100%; box-sizing: border-box; }
+  .eform textarea { min-height: 84px; }
+  .eform .eacts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  @media (max-width: 640px) { .eform .row4 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
   .sbtn.del.confirm { background: #a8121b; color: #fff; border-color: #a8121b; }
   .ppend { margin-top: 6px; padding: 6px; border: 1px dashed #d9a441; border-radius: 6px; background: #fff7e0; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
   .photo-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -304,7 +339,8 @@
     .caption { display: none; }
     .title { top: 70px; }
     .status { display: none; }
-    .home { left: 50%; top: auto; bottom: 22px; transform: translateX(-50%); gap: 10px; }
+    .home { left: 50%; top: auto; bottom: 64px; transform: translateX(-50%); gap: 10px; }
+    .admin-btn { bottom: 14px; right: 50%; transform: translateX(50%); font-size: 13px; padding: 7px 13px; }
     .home-hint { display: none; }
     .choice { padding: 10px 13px; }
     .home { width: min(300px, 86vw); }
@@ -355,6 +391,7 @@
     <button class="choice" id="goWrite"><span class="box"></span><span>크리스마스 소원 쓰기<small>나의 크리스마스 소원을 적어요</small></span></button>
   </div>
   <button class="back-btn" id="backBtn">‹ 처음으로</button>
+  <button class="admin-btn" id="adminBtn">🔑 관리자 기능</button>
 
   <div class="modal" id="writeModal" role="dialog" aria-modal="true">
     <div class="panel wpanel" id="wPanel">
@@ -432,13 +469,14 @@ const DEFAULT_CFG = {
     { key: 'high',      name: '고등',       ornament: '지팡이 사탕',   emoji: '🍬', color: '#ff8fa3' },
     { key: 'middle',    name: '중등',       ornament: '진저브레드 쿠키', emoji: '🍪', color: '#d08c4a' },
     { key: 'elem',      name: '초등',       ornament: '빨간 방울 볼',  emoji: '🔴', color: '#e63946' },
-    { key: 'kinder',    name: '유치원',     ornament: '눈사람 볼',     emoji: '⛄', color: '#9fd8ef' }
+    { key: 'kinder',    name: '유치원',     ornament: '눈사람 볼',     emoji: '⛄', color: '#9fd8ef' },
+    { key: 'anon',      name: '익명',       ornament: '은빛 눈꽃',     emoji: '❄️', color: '#cfe6ff' }
   ],
-  LEVEL_ORDER: ['kinder', 'elem', 'middle', 'high', 'deaf', 'major', 'staff', 'principal'],
+  LEVEL_ORDER: ['kinder', 'elem', 'middle', 'high', 'deaf', 'major', 'staff', 'principal', 'anon'],
   GRADES: {
     kinder: ['3세반', '4세반', '5세반'], elem: ['1학년', '2학년', '3학년', '4학년', '5학년', '6학년'],
     middle: ['1학년', '2학년', '3학년'], high: ['1학년', '2학년', '3학년'], deaf: ['유치원', '초등', '중등', '고등'],
-    major: ['1학년', '2학년'], staff: [], principal: []
+    major: ['1학년', '2학년'], staff: [], principal: [], anon: []
   }
 };
 const CFG = Object.assign({}, DEFAULT_CFG, window.WISH_CONFIG || {});
@@ -755,6 +793,23 @@ function makeStar() {
   return g;
 }
 
+function makeSnowflake() {
+  const g = new THREE.Group(); const spin = new THREE.Group(); g.add(spin); g.userData.spin = spin;
+  const ice = shiny({ color: 0xe8f3ff, metalness: 0.85, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05, emissive: new THREE.Color(0.35, 0.5, 0.75), emissiveIntensity: 0.18 });
+  const bar = (len, w, x, y, rz, parent) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, len, 0.045), ice); m.position.set(x, y, 0); m.rotation.z = rz; parent.add(m); };
+  for (let i = 0; i < 6; i++) {
+    const arm = new THREE.Group(); arm.rotation.z = i * Math.PI / 3; spin.add(arm);
+    bar(0.36, 0.045, 0, 0.18, 0, arm);
+    [[0.13, 0.11], [0.24, 0.075]].forEach(([y, l]) => [-1, 1].forEach(sd => bar(l, 0.032, sd * Math.sin(0.8) * l / 2, y + Math.cos(0.8) * l / 2, -sd * 0.8, arm)));
+    const tip = new THREE.Mesh(new THREE.OctahedronGeometry(0.035), ice); tip.position.y = 0.38; arm.add(tip);
+  }
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.06, 6), ice); core.rotation.x = Math.PI / 2; spin.add(core);
+  const gem = new THREE.Mesh(new THREE.SphereGeometry(0.04, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.9, 1.1, 1.4), toneMapped: false })); gem.position.z = 0.04; spin.add(gem);
+  const gl = glow(0xbfe0ff, 0.9, 0.18); g.add(gl); g.userData.glow = gl;
+  const c = cap(0.4); g.add(c);
+  return g;
+}
+
 // ---------- 오너먼트 배치 ----------
 const PLACE = {
   principal: { y: TOP_Y + 0.42, a: 0,   make: makeStar,        s: 1.1 },
@@ -764,7 +819,8 @@ const PLACE = {
   high:      { y: 3.4,  a: 290, make: makeCandyCane,   s: 1.3 },
   middle:    { y: 2.95, a: 45,  make: makeGingerbread, s: 1.25 },
   elem:      { y: 2.3,  a: 160, make: makeRedBall,     s: 1.3 },
-  kinder:    { y: 1.6,  a: 250, make: makeSnowmanBall, s: 1.3 }
+  kinder:    { y: 1.6,  a: 250, make: makeSnowmanBall, s: 1.3 },
+  anon:      { y: 2.0,  a: 340, make: makeSnowflake,   s: 1.2 }
 };
 const ornaments = {}; const hitTargets = [];
 const hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
@@ -903,6 +959,58 @@ const snowman2 = makeSnowman(); snowman2.scale.setScalar(0.5); snowman2.position
 const santa = makeSanta(); santa.scale.setScalar(0.7); scene.add(santa);
 const rudolph = makeRudolph(); rudolph.scale.setScalar(0.7); scene.add(rudolph);
 
+// ---------- 이스터 에그: 바닥 친구들을 누르면 말풍선 대사 ----------
+const EGG_LINES = {
+  santa: ['호호호! 메리 크리스마스! 🎅', '올해 착한 일 많이 했지? 산타 할아버지는 다 알고 있단다~', '소원 쪽지 하나하나 잘 읽고 있어요. 호호!', '선물 배달 준비 완료! 썰매 출발~', '쿠키랑 우유를 준비해 주면 산타 할아버지가 아주 좋아해요!', '웃는 얼굴이 제일 멋진 선물이란다!'],
+  rudolph: ['내 코 반짝이는 거 봤어? ✨', '안개가 껴도 걱정 마! 내가 길을 비춰 줄게!', '썰매 끌 준비 운동 중! 하나, 둘! 하나, 둘!', '당근 있으면 하나만 줄래? 🥕', '친구들아, 우리 같이 놀자!', '빨간 코라서 놀림받던 나도 지금은 대장이야. 너도 반짝반짝 빛나!'],
+  snowman: ['으슬으슬~ 그래도 마음은 따뜻해! ⛄', '꼭 안아 줄래? 녹지 않을 만큼만!', '내 당근 코 멋있지?', '눈 오는 날엔 눈싸움이 최고야!', '손 흔드는 거 보여? 안녕~!'],
+  snowman2: ['나도 눈사람이야! 꼬마 눈사람!', '큰 눈사람보다 내가 더 귀엽지? 히히', '눈송이가 간지러워~', '따뜻한 코코아 마시고 싶다~ ☕', '키는 작아도 소원은 엄청 크다구!'],
+  gift: ['쉿! 안에 뭐가 들었는지는 비밀이야 🤫', '흔들지 마세요~ 깨지기 쉬운 행복이 들어 있어요!', '크리스마스 아침까지 열면 안 돼요!', '웃음을 가득 담아 포장했어요 🎁', '두근두근… 누구 선물일까?', '리본 예쁘죠? 산타 할아버지가 직접 묶었대요!'],
+  candle: ['작은 불빛도 모이면 환해져요 🕯️', '소원을 빌어 봐. 내가 비춰 줄게!', '후~ 불지 마세요! 아직 크리스마스예요~', '따뜻한 마음이 제일 밝은 빛이에요.', '오늘도 수고했어요. 포근한 밤 보내요 🌙']
+};
+const EGG_NAME = { santa: '산타 할아버지', rudolph: '루돌프', snowman: '눈사람', snowman2: '꼬마 눈사람', gift: '선물 상자', candle: '촛불' };
+const EGGS = [];
+function addEgg(obj, kind) {
+  const box = new THREE.Box3().setFromObject(obj);
+  const e = { obj, kind, h: box.max.y - obj.position.y + 0.12, base: obj.scale.x, pulse: 0, el: null, timer: 0, last: -1 };
+  obj.traverse(m => { m.userData.egg = e; }); EGGS.push(e);
+}
+addEgg(santa, 'santa'); addEgg(rudolph, 'rudolph'); addEgg(snowman, 'snowman'); addEgg(snowman2, 'snowman2');
+gifts.forEach(g => addEgg(g, 'gift'));
+candles.forEach(c => addEgg(c.fl.parent, 'candle'));
+const EGG_OBJS = EGGS.map(e => e.obj);
+function sayEgg(e) {
+  const lines = EGG_LINES[e.kind]; let i = Math.floor(Math.random() * lines.length);
+  if (lines.length > 1 && i === e.last) i = (i + 1) % lines.length; e.last = i;
+  EGGS.forEach(o => { if (o !== e && o.el) hideEgg(o); });   // 말풍선은 한 번에 하나
+  if (!e.el) { e.el = document.createElement('div'); e.el.className = 'egg-bubble'; document.body.appendChild(e.el); }
+  e.el.innerHTML = `<span class="who">${EGG_NAME[e.kind]}</span>${esc(lines[i])}`;
+  placeEgg(e); const el = e.el; requestAnimationFrame(() => el.classList.add('show'));
+  e.pulse = 1; e.timer = 4.2;
+}
+function hideEgg(e) { const el = e.el; if (!el) return; e.el = null; e.timer = 0; el.classList.remove('show'); setTimeout(() => el.remove(), 350); }
+const eggV = new THREE.Vector3();
+function placeEgg(e) {
+  eggV.set(e.obj.position.x, e.obj.position.y + e.h, e.obj.position.z).project(camera);
+  const r = renderer.domElement.getBoundingClientRect();
+  e.el.style.left = (r.left + (eggV.x + 1) / 2 * r.width) + 'px';
+  e.el.style.top = (r.top + (1 - eggV.y) / 2 * r.height) + 'px';
+  e.el.style.visibility = eggV.z > 1 ? 'hidden' : 'visible';
+}
+function updateEggs(dt) {
+  const blocked = modal.classList.contains('open') || wModal.classList.contains('open') || detail.classList.contains('open');
+  EGGS.forEach(e => {
+    if (e.pulse > 0) { e.pulse = Math.max(0, e.pulse - dt * 2.2); e.obj.scale.setScalar(e.base * (1 + 0.14 * Math.sin(e.pulse * Math.PI))); }
+    if (!e.el) return;
+    e.timer -= dt; if (e.timer <= 0 || blocked) { hideEgg(e); return; }
+    placeEgg(e);
+  });
+}
+function pickEgg(ev) {   // pick() 다음에 호출 (ray 가 이미 설정됨)
+  const hit = ray.intersectObjects(EGG_OBJS, true).find(h => h.object.isMesh);   // 빛 번짐(스프라이트)은 제외
+  return hit ? hit.object.userData.egg : null;
+}
+
 // ---------- 공기 중 금빛 먼지 + 전경 보케 ----------
 const dustN = Q.dust, dustPos = new Float32Array(dustN * 3), dustV = new Float32Array(dustN);
 for (let i = 0; i < dustN; i++) { dustPos[i*3] = rand(-7, 7); dustPos[i*3+1] = rand(0, 9); dustPos[i*3+2] = rand(-7, 7); dustV[i] = rand(0.05, 0.22); }
@@ -944,7 +1052,9 @@ composer.addPass(new OutputPass());
 
 // ---------- 데이터 / 서버 연결 ----------
 const GRADES = CFG.GRADES || {};
-const LEVEL_ORDER = CFG.LEVEL_ORDER || ['kinder', 'elem', 'middle', 'high', 'deaf', 'major', 'staff', 'principal'];
+const LEVEL_ORDER = (CFG.LEVEL_ORDER || ['kinder', 'elem', 'middle', 'high', 'deaf', 'major', 'staff', 'principal', 'anon']).slice();
+if (!LEVEL_ORDER.includes('anon')) LEVEL_ORDER.push('anon');
+const ANON = 'anon';   // 익명: 학년·반·이름 없이 저장
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function rankOf(w) {
   const li = LEVEL_ORDER.indexOf(w.level), gl = GRADES[w.level] || [], gi = gl.indexOf(w.grade);
@@ -1013,6 +1123,11 @@ const demoApi = (() => {
         case 'deleteSamples': { admin(p.password); const n = d.wishes.length; d.wishes = d.wishes.filter(x => x.source !== 'sample'); save(); return { ok: true, deleted: n - d.wishes.length }; }
         case 'setStatus': { admin(p.password); const w = d.wishes.find(x => String(x.id) === String(p.id)); if (w) w.status = p.status; save(); return { ok: true }; }
         case 'delete': admin(p.password); d.wishes = d.wishes.filter(x => String(x.id) !== String(p.id)); save(); return { ok: true };
+        case 'edit': { admin(p.password); const w = d.wishes.find(x => String(x.id) === String(p.id)); if (!w) throw new Error('소원을 찾지 못했어요.');
+          const message = String(p.message || '').trim().slice(0, 300); if (!message) throw new Error('소원 내용이 비어 있어요.');
+          if (!LV[p.level]) throw new Error('학교급이 올바르지 않아요.'); const anon = p.level === 'anon';
+          Object.assign(w, { level: p.level, grade: anon ? '' : String(p.grade || '').slice(0, 20), ban: anon ? '' : String(p.ban || '').slice(0, 10), author: anon ? '' : String(p.author || '').trim().slice(0, 30), message });
+          if (p.status === 'approved') w.status = 'approved'; save(); return { ok: true }; }
         case 'addPhotos': { const isAdmin = !!p.password; if (isAdmin) admin(p.password);
           const w = d.wishes.find(x => String(x.id) === String(p.id)); if (!w) throw new Error('쪽지를 찾지 못했어요.');
           const cur = String(w.photo || '').split('|').filter(Boolean), pend = String(w.pendingPhoto || '').split('|').filter(Boolean);
@@ -1054,7 +1169,7 @@ async function loadWishes() {
 const levelsEl = document.getElementById('levels');
 function renderButtons() {
   levelsEl.innerHTML = '';
-  [...LEVELS].reverse().forEach(lv => {
+  [...LEVELS].reverse().sort((x, y) => (x.key === ANON) - (y.key === ANON)).forEach(lv => {   // 익명은 맨 끝
     const b = document.createElement('button');
     b.className = 'lv-btn';
     const dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = lv.color; dot.style.color = lv.color;
@@ -1184,7 +1299,7 @@ function bindAiFill() {
       const cur = document.getElementById('aLevel').value;
       const g = document.getElementById('aGrade');
       if (x.grade && g) { const gv = toGrade(cur, x.grade); if ([...g.options].some(o => o.value === gv)) g.value = gv; }
-      if (x.ban) document.getElementById('aBan').value = x.ban;
+      if (x.ban) setBan('aBan', x.ban);
       if (x.author) document.getElementById('aAuthor').value = x.author;
       if (x.message) document.getElementById('aMsg').value = x.message;
       if (document.getElementById('aiAttach').checked) {
@@ -1334,7 +1449,8 @@ function renderDetail(note) {
 function setMode(m) { document.body.classList.toggle('mode-home', m === 'home'); }
 setMode('home');
 document.getElementById('goView').onclick = () => setMode('view');
-document.getElementById('goWrite').onclick = () => openWrite();
+document.getElementById('goWrite').onclick = () => openWrite('basic');
+document.getElementById('adminBtn').onclick = () => openWrite('admin');
 document.getElementById('backBtn').onclick = () => { closeModal(); closeWrite(); setMode('home'); };
 
 // ---------- 소원 쓰기 (기본 쓰기 / 관리자 쓰기) ----------
@@ -1353,21 +1469,40 @@ function gradeField(level, id = 'fGrade') {
   if (!g.length) return `<div class="field" id="${id}Wrap" style="display:none"><select id="${id}"><option value=""></option></select></div>`;
   return `<div class="field" id="${id}Wrap"><label for="${id}">학년</label><select id="${id}">${g.map(x => `<option>${esc(x)}</option>`).join('')}</select></div>`;
 }
-function bindLevelGrade(lvId = 'fLevel', gId = 'fGrade') {
-  const lv = document.getElementById(lvId);
-  lv.onchange = () => { document.getElementById(gId + 'Wrap').outerHTML = gradeField(lv.value, gId); };
+// 반: 드롭다운 (학년이 없는 교직원·교장선생님은 숨김)
+const BAN_MAX = Math.max(1, Math.min(30, Number(CFG.BAN_MAX) || 5));
+function banField(level, id) {
+  const hide = !(GRADES[level] || []).length;
+  const opts = ['<option value="">선택 안 함</option>'].concat(Array.from({ length: BAN_MAX }, (_, i) => `<option value="${i + 1}">${i + 1}반</option>`)).join('');
+  return `<div class="field" id="${id}Wrap"${hide ? ' style="display:none"' : ''}><label for="${id}">반</label><select id="${id}">${opts}</select></div>`;
 }
-const tabsHtml = () => `
-  <div class="tabs" role="tablist">
-    <button class="tab ${W.tab === 'basic' ? 'on' : ''}" data-tab="basic">기본 쓰기<small>누구나 · 관리자 승인 후 트리에 올라가요</small></button>
-    <button class="tab ${W.tab === 'admin' ? 'on' : ''}" data-tab="admin">관리자 쓰기<small>바로 올라가요 · 승인 · 목록</small></button>
-  </div>`;
+function setBan(id, v) {   // 엑셀·AI가 읽은 반 값을 드롭다운에 맞추기
+  const el = document.getElementById(id); if (!el) return;
+  v = String(v ?? '').replace(/[^0-9]/g, '');
+  if (v && ![...el.options].some(o => o.value === v)) el.insertAdjacentHTML('beforeend', `<option value="${v}">${v}반</option>`);
+  el.value = v;
+}
+function bindLevelGrade(lvId = 'fLevel', gId = 'fGrade') {
+  const lv = document.getElementById(lvId), banId = lvId === 'fLevel' ? 'fBan' : 'aBan';
+  lv.onchange = () => {
+    document.getElementById(gId + 'Wrap').outerHTML = gradeField(lv.value, gId);
+    const bw = document.getElementById(banId + 'Wrap');
+    if (bw) { const keep = lv.value === ANON ? '' : document.getElementById(banId).value; bw.outerHTML = banField(lv.value, banId); setBan(banId, keep); }
+    const aw = document.getElementById((lvId === 'fLevel' ? 'fAuthor' : 'aAuthor') + 'Wrap');
+    if (aw) aw.style.display = lv.value === ANON ? 'none' : '';
+    const an = document.getElementById(lvId + 'Anon'); if (an) an.style.display = lv.value === ANON ? '' : 'none';
+  };
+}
+// 소원 쓰기와 관리자 기능은 입구가 따로라 탭 없음
+const tabsHtml = () => W.tab === 'basic' ? `<p class="lead-note">누구나 쓸 수 있어요 · 관리자 승인 후 트리에 올라가요</p>` : '';
 function bindTabs() { wBody.querySelectorAll('.tab').forEach(b => b.onclick = () => { W.tab = b.dataset.tab; renderWrite(); }); }
 function say(id, text, err) { const el = document.getElementById(id); if (el) { el.className = 'msg ' + (err ? 'err' : 'ok'); el.textContent = text; } }
 
 function renderWrite() {
   wPanel.classList.toggle('wide', W.tab === 'admin' && !!W.adminPw);
-  document.getElementById('wTitle').textContent = W.tab === 'admin' && W.adminPw ? '관리자 · 소원 관리' : '크리스마스 소원 쓰기';
+  document.getElementById('wTitle').textContent = W.tab === 'admin' ? (W.adminPw ? '관리자 · 소원 관리' : '관리자 기능') : '소원 쓰기';
+  wPanel.querySelector('.panel-head .en').textContent = W.tab === 'admin' ? 'Admin' : 'Write a Christmas wish';
+  wPanel.querySelector('.panel-head .badge').textContent = W.tab === 'admin' ? '🔑' : '✍️';
   if (W.tab === 'admin' && !W.adminPw) return pwForm('admin');
   W.tab === 'basic' ? basicForm() : adminView();
 }
@@ -1399,22 +1534,24 @@ function basicForm(prev = {}) {
     <div class="row3">
       <div class="field"><label for="fLevel">학교급</label><select id="fLevel">${levelOpts(level)}</select></div>
       ${gradeField(level)}
-      <div class="field"><label for="fBan">반</label><input id="fBan" maxlength="10" inputmode="numeric" placeholder="예: 2" /></div>
+      ${banField(level, 'fBan')}
     </div>
-    <div class="field"><label for="fAuthor">이름 <span class="opt">(비우면 '익명' · 예: 김○○)</span></label><input id="fAuthor" maxlength="30" placeholder="이름" /></div>
+    <p class="hint" id="fLevelAnon"${level === ANON ? '' : ' style="display:none"'}>❄️ 익명으로 보내면 학년 · 반 · 이름 없이 '익명'으로 올라가요.</p>
+    <div class="field" id="fAuthorWrap"${level === ANON ? ' style="display:none"' : ''}><label for="fAuthor">이름 <span class="opt">(비우면 '익명' · 예: 김○○)</span></label><input id="fAuthor" maxlength="30" placeholder="이름" /></div>
     <div class="field"><label for="fMsg">나의 크리스마스 소원</label><textarea id="fMsg" maxlength="300" placeholder="소원을 적어 주세요"></textarea><div class="count"><span id="fCnt">0</span> / 300</div></div>
     <div class="field"><label>사진 <span class="opt">(선택 · 최대 4장 · 쪽지, 그림, 아이 사진)</span></label><div class="photo-row"><label class="btn ghost small" for="fPhoto">📷 사진 첨부하기</label><input id="fPhoto" type="file" accept="image/*" multiple hidden /><div class="photo-prev" id="fPhotoPrev"></div></div><p class="hint" style="margin-top:6px">얼굴이 나온 사진은 보호자 동의를 받은 경우에만 올려 주세요.</p></div>
     <div class="actions"><button class="btn" id="fSend">소원 보내기 🎁</button><button class="btn ghost" id="fOut">나가기</button></div>
     <div class="msg" id="fMsgBox"></div>`;
   bindTabs(); bindLevelGrade();
   if (prev.grade) { const g = document.getElementById('fGrade'); if (g) g.value = prev.grade; }
-  if (prev.ban) document.getElementById('fBan').value = prev.ban;
+  if (prev.ban) setBan('fBan', prev.ban);
   bindPhoto('fPhoto');
   const ta = document.getElementById('fMsg'); ta.oninput = () => document.getElementById('fCnt').textContent = ta.value.length;
   document.getElementById('fOut').onclick = () => closeWrite();
   document.getElementById('fSend').onclick = async () => {
     const level = document.getElementById('fLevel').value, grade = document.getElementById('fGrade').value;
-    const author = document.getElementById('fAuthor').value.trim(), message = ta.value.trim(), ban = document.getElementById('fBan').value.trim();
+    let author = document.getElementById('fAuthor').value.trim(), message = ta.value.trim(), ban = document.getElementById('fBan').value.trim();
+    if (level === ANON) { author = ''; ban = ''; }
     if (!message) return say('fMsgBox', '소원 내용을 적어 주세요.', true);
     document.getElementById('fSend').disabled = true; say('fMsgBox', '보내는 중…');
     try {
@@ -1464,9 +1601,10 @@ function adminView() {
           <div class="row3">
             <div class="field"><label for="aLevel">학교급</label><select id="aLevel">${levelOpts('elem')}</select></div>
             ${gradeField('elem', 'aGrade')}
-            <div class="field"><label for="aBan">반</label><input id="aBan" maxlength="10" inputmode="numeric" placeholder="예: 2" /></div>
+            ${banField('elem', 'aBan')}
           </div>
-          <div class="field"><label for="aAuthor">이름</label><input id="aAuthor" maxlength="30" placeholder="비우면 익명" /></div>
+          <p class="hint" id="aLevelAnon" style="display:none">❄️ 익명은 학년 · 반 · 이름 없이 저장돼요.</p>
+          <div class="field" id="aAuthorWrap"><label for="aAuthor">이름</label><input id="aAuthor" maxlength="30" placeholder="비우면 익명" /></div>
           <div class="field"><label for="aMsg">소원</label><textarea id="aMsg" maxlength="300" placeholder="쪽지 내용을 그대로 적어 주세요"></textarea></div>
           <div class="field"><label>사진 <span class="opt">(선택 · 최대 4장 · 쪽지, 그림, 아이 사진)</span></label><div class="photo-row"><label class="btn ghost small" for="aPhoto">📷 사진 첨부하기</label><input id="aPhoto" type="file" accept="image/*" multiple hidden /><div class="photo-prev" id="aPhotoPrev"></div></div><p class="hint" style="margin-top:6px">얼굴이 나온 사진은 보호자 동의를 받은 경우에만 올려 주세요.</p></div>`}
         <div class="actions"><button class="btn" id="aSave">트리에 바로 달기</button></div>
@@ -1509,7 +1647,8 @@ function adminView() {
       if (!items.length) return say('aMsgBox', '먼저 엑셀 파일을 첨부해 주세요. (올릴 수 있는 줄이 없어요)', true);
     } else {
       const level = document.getElementById('aLevel').value, grade = document.getElementById('aGrade').value;
-      items = [{ level, grade, ban: document.getElementById('aBan').value.trim(), author: document.getElementById('aAuthor').value.trim(), message: document.getElementById('aMsg').value.trim(), photos: PHOTO.aPhoto || [] }].filter(x => x.message);
+      const anon = level === ANON;
+      items = [{ level, grade: anon ? '' : grade, ban: anon ? '' : document.getElementById('aBan').value.trim(), author: anon ? '' : document.getElementById('aAuthor').value.trim(), message: document.getElementById('aMsg').value.trim(), photos: PHOTO.aPhoto || [] }].filter(x => x.message);
     }
     if (!items.length) return say('aMsgBox', '소원 내용을 입력해 주세요.', true);
     document.getElementById('aSave').disabled = true; say('aMsgBox', '저장 중…');
@@ -1545,7 +1684,7 @@ function loadXLSX() {   // 필요할 때만 SheetJS 불러오기
 }
 const EXAMPLE_MSGS = ['눈이 많이 와서 눈사람 만들고 싶어요', '바리스타 자격증 꼭 따고 싶어요', '모두 건강한 한 해가 되기를!'];
 const LEVEL_ALIAS = { '유치원': 'kinder', '유치': 'kinder', '유': 'kinder', '초등': 'elem', '초등학교': 'elem', '초': 'elem', '중등': 'middle', '중학교': 'middle', '중': 'middle',
-  '고등': 'high', '고등학교': 'high', '고': 'high', '청각': 'deaf', '전공과': 'major', '전공': 'major', '교직원': 'staff', '교사': 'staff', '선생님': 'staff', '교장': 'principal', '교장선생님': 'principal' };
+  '고등': 'high', '고등학교': 'high', '고': 'high', '청각': 'deaf', '전공과': 'major', '전공': 'major', '교직원': 'staff', '교사': 'staff', '선생님': 'staff', '교장': 'principal', '교장선생님': 'principal', '익명': 'anon', '무기명': 'anon' };
 function toLevel(v) {
   v = String(v ?? '').replace(/\s/g, ''); if (!v) return '';
   if (LEVEL_ALIAS[v]) return LEVEL_ALIAS[v];
@@ -1589,6 +1728,7 @@ async function readExcel(file) {
       if (get('no') === '예시' || EXAMPLE_MSGS.includes(message)) return;   // 양식의 예시 줄
       const level = toLevel(rawLevel);
       const item = { no: get('no') || String(i + 1), rawLevel, level, grade: level ? toGrade(level, get('grade')) : get('grade'), ban: get('ban').replace(/반$/, ''), author: get('name').slice(0, 30), message: message.slice(0, 300) };
+      if (level === ANON) { item.grade = ''; item.ban = ''; item.author = ''; }
       if (!message) item.err = '소원이 비어 있어요';
       else if (!level) item.err = `학교급 '${rawLevel || '빈칸'}'을 알 수 없어요`;
       out.push(item);
@@ -1646,7 +1786,7 @@ function renderSheet() {
   const rows = W.all.filter(w => W.filter === 'all' || (W.filter === 'photo' ? photoList(w.pendingPhoto).length : w.status === W.filter));
   const body = document.getElementById('aBody');
   body.innerHTML = rows.length ? rows.map((w, i) => `
-    <tr class="${w.status === 'pending' || photoList(w.pendingPhoto).length ? 'pending' : ''}">
+    <tr class="${w.status === 'pending' || photoList(w.pendingPhoto).length ? 'pending' : ''} ${W.editId === String(w.id) ? 'editing' : ''}">
       <td class="rn">${i + 1}</td>
       <td>${w.status === 'pending' ? '<span class="pill p">승인 대기</span>' : '<span class="pill a">승인됨</span>'}</td>
       <td class="nw">${esc(LV[w.level] ? LV[w.level].name : w.level)}</td>
@@ -1658,16 +1798,66 @@ function renderSheet() {
         ${photoList(w.pendingPhoto).length ? `<div class="ppend"><span class="pill p">사진 승인 대기 ${photoList(w.pendingPhoto).length}</span>
           <div class="sthumbs" data-photos>${photoList(w.pendingPhoto).map(ph => `<img class="sthumb" src="${esc(photoSrc(ph))}" alt="" data-full="${esc(photoSrc(ph, true))}" />`).join('')}</div>
           <button class="sbtn ok" data-act="photoOk" data-id="${esc(w.id)}">사진 승인</button><button class="sbtn" data-act="photoNo" data-id="${esc(w.id)}">사진 거절</button></div>` : ''}</td>
-      <td class="nw dim">${w.source === 'basic' ? '기본' : w.source === 'admin' ? '관리자' : w.source === 'sample' ? '예시' : '시트'}</td>
+      <td class="nw dim">${w.source === 'basic' ? '소원 쓰기' : w.source === 'admin' ? '관리자' : w.source === 'sample' ? '예시' : '시트'}</td>
       <td class="nw dim">${esc(String(w.createdAt || '').slice(5))}</td>
       <td class="nw">${w.status === 'pending'
         ? `<button class="sbtn ok" data-act="approve" data-id="${esc(w.id)}">승인</button>`
-        : `<button class="sbtn" data-act="hide" data-id="${esc(w.id)}">숨기기</button>`}<button class="sbtn del" data-act="delete" data-id="${esc(w.id)}">삭제</button></td>
-    </tr>`).join('') : `<tr><td colspan="11" class="loading">해당하는 소원이 없어요</td></tr>`;
+        : `<button class="sbtn" data-act="hide" data-id="${esc(w.id)}">숨기기</button>`}<button class="sbtn edit" data-act="edit" data-id="${esc(w.id)}">✏️ 수정</button><button class="sbtn del" data-act="delete" data-id="${esc(w.id)}">삭제</button></td>
+    </tr>${W.editId === String(w.id) ? editRowHtml(w) : ''}`).join('') : `<tr><td colspan="11" class="loading">해당하는 소원이 없어요</td></tr>`;
   body.querySelectorAll('.sbtn').forEach(b => b.onclick = () => sheetAction(b));
+  if (W.editId) bindEditRow();
+}
+// ---------- 관리자: 소원 수정 (승인 전·후 모두) ----------
+function editRowHtml(w) {
+  const lvl = LV[w.level] ? w.level : 'elem';
+  return `<tr class="erow"><td colspan="11"><div class="eform">
+    <div class="row4">
+      <div class="field"><label for="eLevel">학교급</label><select id="eLevel">${levelOpts(lvl)}</select></div>
+      ${gradeField(lvl, 'eGrade')}
+      ${banField(lvl, 'eBan')}
+      <div class="field" id="eAuthorWrap"${lvl === ANON ? ' style="display:none"' : ''}><label for="eAuthor">이름</label><input id="eAuthor" maxlength="30" placeholder="비우면 익명" value="${esc(w.author || '')}" /></div>
+    </div>
+    <div class="field"><label for="eMsg">소원 <span class="opt">(<span id="eCnt">${String(w.message || '').length}</span> / 300)</span></label><textarea id="eMsg" maxlength="300">${esc(w.message || '')}</textarea></div>
+    <div class="eacts">
+      <button class="btn small" id="eSave">저장</button>
+      ${w.status === 'pending' ? '<button class="btn small" id="eSaveOk">저장하고 승인</button>' : ''}
+      <button class="btn ghost small" id="eCancel">취소</button>
+      <span class="msg" id="eMsgBox"></span>
+    </div>
+  </div></td></tr>`;
+}
+function bindEditRow() {
+  const w = W.all.find(x => String(x.id) === W.editId); if (!w) { W.editId = null; return; }
+  const g = document.getElementById('eGrade'); if (g && w.grade) { if (![...g.options].some(o => o.value === w.grade)) g.insertAdjacentHTML('beforeend', `<option>${esc(w.grade)}</option>`); g.value = w.grade; }
+  setBan('eBan', w.ban);
+  const lv = document.getElementById('eLevel');
+  lv.onchange = () => {
+    document.getElementById('eGradeWrap').outerHTML = gradeField(lv.value, 'eGrade');
+    const keep = lv.value === ANON ? '' : document.getElementById('eBan').value;
+    document.getElementById('eBanWrap').outerHTML = banField(lv.value, 'eBan'); setBan('eBan', keep);
+    document.getElementById('eAuthorWrap').style.display = lv.value === ANON ? 'none' : '';
+  };
+  const ta = document.getElementById('eMsg'); ta.oninput = () => document.getElementById('eCnt').textContent = ta.value.length;
+  setTimeout(() => { ta.focus(); ta.closest('tr').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 30);
+  document.getElementById('eCancel').onclick = () => { W.editId = null; renderSheet(); };
+  const save = async approve => {
+    const level = lv.value, anon = level === ANON, message = ta.value.trim();
+    if (!message) return say('eMsgBox', '소원 내용이 비어 있어요.', true);
+    const fields = { level, grade: anon ? '' : (document.getElementById('eGrade').value || ''), ban: anon ? '' : document.getElementById('eBan').value, author: anon ? '' : document.getElementById('eAuthor').value.trim(), message };
+    document.querySelectorAll('.eacts .btn').forEach(b => b.disabled = true); say('eMsgBox', '저장 중…');
+    try {
+      await API.post(Object.assign({ action: 'edit', password: W.adminPw, id: w.id }, fields, approve ? { status: 'approved' } : {}));
+      Object.assign(w, fields); if (approve) w.status = 'approved';
+      W.editId = null; W.all = sortWishes(W.all); renderSheet(); loadWishes();
+      say('aListMsg', approve ? '✏️ 수정하고 승인했어요.' : '✏️ 수정했어요.' + (w.status === 'approved' ? ' 트리에 바로 반영돼요.' : ''));
+    } catch (e) { say('eMsgBox', e.message, true); document.querySelectorAll('.eacts .btn').forEach(b => b.disabled = false); }
+  };
+  document.getElementById('eSave').onclick = () => save(false);
+  const ok = document.getElementById('eSaveOk'); if (ok) ok.onclick = () => save(true);
 }
 async function sheetAction(b) {
   const id = b.dataset.id, act = b.dataset.act;
+  if (act === 'edit') { W.editId = W.editId === id ? null : id; renderSheet(); return; }
   if (act === 'delete' && W.armed !== id) {   // 두 번 눌러야 삭제
     W.armed = id; b.classList.add('confirm'); b.textContent = '정말 삭제?';
     setTimeout(() => { if (W.armed === id) { W.armed = null; if (b.isConnected) { b.classList.remove('confirm'); b.textContent = '삭제'; } } }, 3000);
@@ -1734,12 +1924,12 @@ window.addEventListener('keydown', e => {
 renderer.domElement.addEventListener('pointerup', e => {
   if (!downAt) return;
   const isClick = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 10 && performance.now() - downAt.t < 600;
-  if (isClick) { const k = pick(e); if (k) focusOrnament(k); }
+  if (isClick) { const k = pick(e); if (k) focusOrnament(k); else { const egg = pickEgg(e); if (egg) sayEgg(egg); } }
   downAt = null;
 });
 renderer.domElement.addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse' || e.buttons) return;
-  hoverKey = pick(e); renderer.domElement.style.cursor = hoverKey ? 'pointer' : 'grab';
+  hoverKey = pick(e); renderer.domElement.style.cursor = (hoverKey || pickEgg(e)) ? 'pointer' : 'grab';
 });
 
 // ---------- 음악 / 회전 ----------
@@ -1784,6 +1974,7 @@ function animate() {
     o.obj.scale.setScalar(o.base * (1 + 0.15 * o.hover + 0.22 * Math.sin(o.pulse * Math.PI)));
     if (k === 'principal') { o.obj.rotation.y = t * 0.6; o.obj.userData.glow.material.opacity = 0.25 + 0.08 * Math.sin(t * 1.6); }
     else o.obj.rotation.z = Math.sin(t * 1.2 + i) * 0.07;
+    if (o.obj.userData.spin) o.obj.userData.spin.rotation.z = t * 0.35;
     if (o.obj.userData.swing) o.obj.userData.swing.rotation.z = Math.sin(t * 2.6) * 0.22;
     if (o.obj.userData.flame) { const f = 1 + 0.15 * Math.sin(t * 13) + 0.1 * Math.sin(t * 7.3); o.obj.userData.flame.scale.set(f, f * 1.1, f); o.obj.userData.glow.material.opacity = 0.55 + 0.2 * Math.sin(t * 9); }
     o.label.material.color.setScalar(0.9 + 0.1 * o.hover);
@@ -1840,6 +2031,7 @@ function animate() {
     }
     controls.update();
   }
+  updateEggs(dt);
   composer.render();
   requestAnimationFrame(animate);
 }
