@@ -1083,6 +1083,25 @@ const SAMPLE = [
   ['high', '1학년', '○○', '친구랑 크리스마스 공연 보러 가고 싶어요 (승인 대기 예시)', 'pending']
 ];
 const DEMO = !CFG.APPS_SCRIPT_URL;
+// claude.ai 미리보기 안에서는 일반 다운로드 링크가 막혀 있어서, 미리보기용 사본에만 양식을 넣고 미리보기 저장 기능으로 내려받음
+const TPL_B64 = '';   /*TPL_B64*/
+document.addEventListener('click', async e => {
+  const a = e.target.closest && e.target.closest('#xTpl');
+  if (!a || !TPL_B64 || !(window.claude && typeof window.claude.use === 'function')) return;   // 실제 사이트: 평소처럼 링크로 다운로드
+  e.preventDefault();
+  const box = document.getElementById('xPrev');
+  const tell = (t, err) => { if (box) box.innerHTML = `<p class="msg ${err ? 'err' : ''}">${esc(t)}</p>`; };
+  try {
+    const dl = await window.claude.use('downloads');
+    if (!dl) return tell('이 미리보기 화면에서는 내려받기를 할 수 없어요. 실제 사이트에서 받아 주세요.', true);
+    const bin = atob(TPL_B64), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    await dl.save({ filename: '소원_입력양식.xlsx', data: bytes });
+    tell('⬇ 엑셀 양식을 내려받았어요.');
+  } catch (err) {
+    tell(err && err.code === 'declined' ? '내려받기를 취소했어요.' : '내려받지 못했어요. 실제 사이트에서 받아 주세요.', !(err && err.code === 'declined'));
+  }
+});
 const remoteApi = {
   async list() {
     const r = await fetch(CFG.APPS_SCRIPT_URL + '?action=list&t=' + Date.now());

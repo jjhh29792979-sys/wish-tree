@@ -28,11 +28,15 @@ window.WISH_CONFIG = {
     { key: 'high',      name: '고등',       ornament: '지팡이 사탕',   emoji: '🍬', color: '#ff8fa3' },
     { key: 'middle',    name: '중등',       ornament: '진저브레드 쿠키', emoji: '🍪', color: '#d08c4a' },
     { key: 'elem',      name: '초등',       ornament: '빨간 방울 볼',  emoji: '🔴', color: '#e63946' },
-    { key: 'kinder',    name: '유치원',     ornament: '눈사람 볼',     emoji: '⛄', color: '#9fd8ef' }
+    { key: 'kinder',    name: '유치원',     ornament: '눈사람 볼',     emoji: '⛄', color: '#9fd8ef' },
+    { key: 'anon',      name: '익명',       ornament: '은빛 눈꽃',     emoji: '❄️', color: '#cfe6ff' }
   ],
 
+  // 반 선택 드롭다운에 나올 반 수 (1반 ~ BAN_MAX반)
+  BAN_MAX: 5,
+
   // 목록(시트)에 보여 줄 순서: 학교급 → 학년 (위에서 아래)
-  LEVEL_ORDER: ['kinder', 'elem', 'middle', 'high', 'deaf', 'major', 'staff', 'principal'],
+  LEVEL_ORDER: ['kinder', 'elem', 'middle', 'high', 'deaf', 'major', 'staff', 'principal', 'anon'],
 
   // 학교급별 학년 선택지 (학교 사정에 맞게 고치세요. 빈 배열이면 학년 칸이 숨겨집니다)
   GRADES: {
@@ -43,6 +47,7 @@ window.WISH_CONFIG = {
     deaf:      ['유치원', '초등', '중등', '고등'],
     major:     ['1학년', '2학년'],
     staff:     [],
-    principal: []
+    principal: [],
+    anon:      []   // 익명: 학년·반·이름 없이 저장
   }
 };
