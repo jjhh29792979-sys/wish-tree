@@ -166,6 +166,42 @@
   /* 소원 쓰기 창 */
   .wpanel { width: min(720px, 100%); }
   .wpanel.wide { width: min(1240px, 100%); max-height: 92vh; }
+  /* ── 관리자 AI 도우미 (오른쪽 패널) ── */
+  .ai-tab { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 30; display: none; writing-mode: vertical-rl;
+    padding: 16px 10px; border-radius: 12px 0 0 12px; border: 1px solid rgba(233,201,143,.6); border-right: none;
+    background: linear-gradient(180deg, #5a3e22, #3a2614); color: #f8ecd6; font: 700 15px 'Gowun Batang', serif; letter-spacing: .08em; cursor: pointer;
+    box-shadow: -6px 0 20px rgba(0,0,0,.45); }
+  .ai-tab.show { display: block; }
+  .ai-tab:hover { background: linear-gradient(180deg, #6d4b29, #46301a); }
+  .ai-panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100vw); z-index: 31; display: flex; flex-direction: column;
+    background: linear-gradient(170deg, #1e1510, #120c08); border-left: 1px solid rgba(233,201,143,.4); box-shadow: -20px 0 50px rgba(0,0,0,.6);
+    transform: translateX(105%); transition: transform .35s cubic-bezier(.2,.9,.3,1); color: #f8ecd6; }
+  .ai-panel.open { transform: none; }
+  body.ai-open #writeModal { padding-right: min(436px, 100vw); }
+  .ai-head { display: flex; align-items: center; gap: 10px; padding: 16px 16px 12px; border-bottom: 1px solid rgba(233,201,143,.2); }
+  .ai-head b { font-size: 18px; } .ai-head small { display: block; color: #c9b08a; font-size: 12px; font-weight: 400; }
+  .ai-head .bx { margin-left: auto; }
+  .ai-log { flex: 1; overflow-y: auto; padding: 14px 14px 6px; display: flex; flex-direction: column; gap: 10px; }
+  .ai-msg { max-width: 92%; padding: 10px 13px; border-radius: 14px; line-height: 1.6; font-size: 15px; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+  .ai-msg.me { align-self: flex-end; background: #5a3e22; border-bottom-right-radius: 4px; }
+  .ai-msg.bot { align-self: flex-start; background: #fbf3e2; color: #3a2414; border-bottom-left-radius: 4px; }
+  .ai-msg.err { background: #4a1d1d; color: #ffd6d6; }
+  .ai-msg.wait { opacity: .75; font-style: italic; }
+  .ai-acts { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .ai-act { display: flex; gap: 8px; align-items: flex-start; background: #fff8ea; border: 1px solid #e3cfa6; border-radius: 10px; padding: 8px 10px; font-size: 13.5px; color: #3a2414; white-space: normal; }
+  .ai-act .t { flex: 1; } .ai-act .t small { display: block; color: #8a6a44; margin-top: 2px; }
+  .ai-act button { flex: none; border: none; border-radius: 8px; padding: 6px 10px; font: 700 13px inherit; cursor: pointer; background: #5a3e22; color: #fff; }
+  .ai-act button:disabled { background: #b9a88f; cursor: default; }
+  .ai-act.done { opacity: .6; }
+  .ai-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 14px 0; }
+  .ai-chips button { border: 1px solid rgba(233,201,143,.45); background: transparent; color: #f1dfbd; border-radius: 999px; padding: 5px 11px; font: 600 13px inherit; cursor: pointer; }
+  .ai-chips button:hover { background: rgba(233,201,143,.12); }
+  .ai-input { display: flex; gap: 8px; padding: 10px 14px 14px; }
+  .ai-input textarea { flex: 1; min-height: 46px; max-height: 140px; resize: vertical; background: #2a1f17; color: #f8ecd6; border: 1px solid rgba(233,201,143,.45); border-radius: 10px; padding: 10px; font: 600 15px inherit; }
+  .ai-input button { flex: none; width: 64px; border: none; border-radius: 10px; background: #e9c98f; color: #2a1a0c; font: 800 15px inherit; cursor: pointer; }
+  .ai-input button:disabled { opacity: .5; cursor: default; }
+  .ai-note { padding: 0 14px 10px; font-size: 11.5px; color: #a8916e; }
+  @media (max-width: 760px) { .ai-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; } .ai-chips button { flex: none; } body.ai-open #writeModal { padding-right: 16px; } .ai-tab { padding: 12px 8px; font-size: 13px; } }
   .wbody { padding: 22px 24px 26px; overflow-y: auto; }
   .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
   .tab { flex: 1; padding: 12px 10px; border-radius: 10px; border: 1px solid rgba(233,201,143,.3); background: transparent; color: #f3e6cf; font-family: inherit; font-size: 17px; cursor: pointer; }
@@ -1141,6 +1177,11 @@ const demoApi = (() => {
         case 'add': { admin(p.password); const rows = (p.items || []).map(it => mk(it, p.level, p.grade, 'approved', 'admin')); d.wishes.push(...rows); save(); return { ok: true, added: rows.length }; }
         case 'addSamples': { admin(p.password); const rows = (p.items || []).map(it => mk(it, p.level, p.grade, null, 'sample')); d.wishes.push(...rows); save(); return { ok: true, added: rows.length }; }
         case 'deleteSamples': { admin(p.password); const n = d.wishes.length; d.wishes = d.wishes.filter(x => x.source !== 'sample'); save(); return { ok: true, deleted: n - d.wishes.length }; }
+        case 'aiChat': { admin(p.password);   // 체험 모드: 실제 AI 대신 간단한 예시 답
+          const pend = d.wishes.filter(x => x.status === 'pending');
+          const by = {}; d.wishes.forEach(x => { const n = LV[x.level] ? LV[x.level].name : x.level; by[n] = (by[n] || 0) + 1; });
+          return { ok: true, model: '체험 모드', reply: `(체험 모드라 실제 제미나이 대신 예시로 답해요)\n전체 ${d.wishes.length}개 · 승인 대기 ${pend.length}개\n` + Object.entries(by).map(([k, v]) => `${k} ${v}개`).join(', '),
+            actions: pend.slice(0, 3).map(x => ({ type: 'approve', id: String(x.id), label: '승인해도 괜찮아 보여요', message: '' })) }; }
         case 'setStatus': { admin(p.password); const w = d.wishes.find(x => String(x.id) === String(p.id)); if (w) w.status = p.status; save(); return { ok: true }; }
         case 'delete': admin(p.password); d.wishes = d.wishes.filter(x => String(x.id) !== String(p.id)); save(); return { ok: true };
         case 'edit': { admin(p.password); const w = d.wishes.find(x => String(x.id) === String(p.id)); if (!w) throw new Error('소원을 찾지 못했어요.');
@@ -1478,7 +1519,78 @@ const wModal = document.getElementById('writeModal'), wPanel = document.getEleme
 const ss = { get: k => { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch (e) {} } };
 const W = { tab: 'basic', writePw: ss.get('wtWrite'), adminPw: ss.get('wtAdmin'), all: [], filter: 'all', bulk: false, armed: null };
 function openWrite(tab) { if (tab) W.tab = tab; wModal.classList.add('open'); renderWrite(); }
-function closeWrite() { wModal.classList.remove('open'); }
+function closeWrite() { wModal.classList.remove('open'); aiSync(); }
+
+// ---------- 관리자 AI 도우미 (제미나이) ----------
+const AI = { msgs: [], busy: false };
+function aiOk() { return wModal.classList.contains('open') && W.tab === 'admin' && !!W.adminPw; }
+function aiSync() {
+  const ok = aiOk(), panel = document.getElementById('aiPanel');
+  document.getElementById('aiTab').classList.toggle('show', ok && !panel.classList.contains('open'));
+  if (!ok) aiShow(false);
+}
+function aiShow(on) {
+  const panel = document.getElementById('aiPanel');
+  panel.classList.toggle('open', on); document.body.classList.toggle('ai-open', on);
+  document.getElementById('aiTab').classList.toggle('show', !on && aiOk());
+  if (on) {
+    if (!AI.msgs.length && !document.getElementById('aiLog').children.length)
+      aiBubble('bot', `안녕하세요! 소원 목록 ${W.all.length}개를 보고 도와드릴게요.\n예) "승인 대기 중인 소원 중에 바로 올려도 되는 것 알려 줘"`);
+    setTimeout(() => document.getElementById('aiIn').focus(), 200);
+  }
+}
+function aiBubble(kind, text, actions) {
+  const log = document.getElementById('aiLog');
+  const el = document.createElement('div'); el.className = 'ai-msg ' + kind; el.textContent = text;
+  if (actions && actions.length) {
+    const box = document.createElement('div'); box.className = 'ai-acts';
+    actions.forEach(a => {
+      const w = W.all.find(x => String(x.id) === a.id);
+      const row = document.createElement('div'); row.className = 'ai-act';
+      const name = { approve: '✅ 승인', hide: '🙈 숨기기', edit: '✏️ 수정' }[a.type];
+      const who = w ? [LV[w.level] ? LV[w.level].name : '', w.grade, banLabel(w.ban), w.author].filter(Boolean).join(' ') : '';
+      row.innerHTML = `<div class="t"><b>${esc(a.label || name)}</b><small>${esc(who)}${w ? ' · “' + esc(String(w.message).slice(0, 40)) + (String(w.message).length > 40 ? '…' : '') + '”' : ''}</small>${a.type === 'edit' ? `<small>→ “${esc(a.message)}”</small>` : ''}</div><button>${name}</button>`;
+      row.querySelector('button').onclick = e => aiRun(a, row, e.currentTarget);
+      box.appendChild(row);
+    });
+    el.appendChild(box);
+  }
+  log.appendChild(el); log.scrollTop = log.scrollHeight;
+  return el;
+}
+async function aiRun(a, row, btn) {
+  const w = W.all.find(x => String(x.id) === a.id);
+  if (!w) { btn.textContent = '없는 소원'; btn.disabled = true; return; }
+  btn.disabled = true; btn.textContent = '실행 중…';
+  try {
+    if (a.type === 'edit') {
+      await API.post({ action: 'edit', password: W.adminPw, id: w.id, level: w.level, grade: w.grade, ban: w.ban, author: w.author, message: a.message });
+      w.message = a.message;
+    } else {
+      const status = a.type === 'approve' ? 'approved' : 'pending';
+      await API.post({ action: 'setStatus', password: W.adminPw, id: w.id, status }); w.status = status;
+    }
+    btn.textContent = '완료 ✓'; row.classList.add('done');
+    renderSheet(); loadWishes();
+  } catch (e) { btn.disabled = false; btn.textContent = '다시 시도'; aiBubble('bot err', '실행하지 못했어요: ' + e.message); }
+}
+async function aiAsk(text) {
+  text = String(text || '').trim(); if (!text || AI.busy) return;
+  AI.busy = true; document.getElementById('aiSend').disabled = true;
+  aiBubble('me', text); AI.msgs.push({ role: 'user', text });
+  const wait = aiBubble('bot wait', '생각하는 중…');
+  try {
+    const r = await API.post({ action: 'aiChat', password: W.adminPw, messages: AI.msgs.slice(-12) });
+    wait.remove(); aiBubble('bot', r.reply, r.actions);
+    AI.msgs.push({ role: 'model', text: r.reply });
+  } catch (e) { wait.remove(); aiBubble('bot err', '❌ ' + e.message); AI.msgs.pop(); }
+  finally { AI.busy = false; document.getElementById('aiSend').disabled = false; }
+}
+document.getElementById('aiTab').onclick = () => aiShow(true);
+document.getElementById('aiClose').onclick = () => aiShow(false);
+document.getElementById('aiSend').onclick = () => { const i = document.getElementById('aiIn'); const t = i.value; i.value = ''; aiAsk(t); };
+document.getElementById('aiIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); document.getElementById('aiSend').click(); } });
+document.getElementById('aiChips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) aiAsk(b.textContent); });
 document.getElementById('wClose').onclick = closeWrite;
 wModal.addEventListener('click', e => { if (e.target === wModal) closeWrite(); });
 window.addEventListener('keydown', e => { if (e.key === 'Escape' && wModal.classList.contains('open')) closeWrite(); });
@@ -1523,6 +1635,7 @@ function say(id, text, err) { const el = document.getElementById(id); if (el) { 
 
 function renderWrite() {
   wPanel.classList.toggle('wide', W.tab === 'admin' && !!W.adminPw);
+  aiSync();
   document.getElementById('wTitle').textContent = W.tab === 'admin' ? (W.adminPw ? '관리자 · 소원 관리' : '관리자 기능') : '소원 쓰기';
   wPanel.querySelector('.panel-head .en').textContent = W.tab === 'admin' ? 'Admin' : 'Write a Christmas wish';
   wPanel.querySelector('.panel-head .badge').textContent = W.tab === 'admin' ? '🔑' : '✍️';
@@ -2077,5 +2190,17 @@ if (document.fonts) document.fonts.load('700 54px "Gowun Batang"').then(relabel)
 animate();
 setTimeout(() => document.getElementById('loader').classList.add('hide'), 600);
 </script>
+<button class="ai-tab" id="aiTab" aria-label="AI 도우미 열기">🤖 AI 도우미</button>
+<aside class="ai-panel" id="aiPanel" aria-label="관리자 AI 도우미">
+  <div class="ai-head"><span style="font-size:22px">🤖</span><div><b>AI 도우미</b><small>제미나이 · 소원 목록을 보고 답해요</small></div>
+    <button class="bx" id="aiClose" aria-label="닫기">✕</button></div>
+  <div class="ai-log" id="aiLog"></div>
+  <div class="ai-chips" id="aiChips">
+    <button>승인 대기 소원 요약해 줘</button><button>부적절하거나 개인정보가 있는 소원 찾아 줘</button>
+    <button>맞춤법 고칠 소원 찾아 줘</button><button>학교급별 소원 개수 알려 줘</button><button>행사 안내 문구 써 줘</button>
+  </div>
+  <div class="ai-input"><textarea id="aiIn" maxlength="1000" placeholder="무엇이든 물어보세요 (Enter 보내기 · Shift+Enter 줄바꿈)"></textarea><button id="aiSend">보내기</button></div>
+  <div class="ai-note">AI가 제안한 승인·숨기기·수정은 버튼을 눌러야 실행돼요. AI 답이 틀릴 수 있으니 확인 후 눌러 주세요.</div>
+</aside>
 </body>
 </html>
