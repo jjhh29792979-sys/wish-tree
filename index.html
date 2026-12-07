@@ -1066,7 +1066,7 @@ function sortWishes(arr) {   // 학교급 → 학년 → 작성 순
     const ba = parseInt(a.ban, 10), bb = parseInt(b.ban, 10);
     return a1 - b1 || a2 - b2 || (isNaN(ba) ? 99 : ba) - (isNaN(bb) ? 99 : bb) || String(a.createdAt || '').localeCompare(String(b.createdAt || '')) || String(a.id).localeCompare(String(b.id)); });
 }
-const banLabel = v => { v = String(v ?? '').trim(); return v ? (/^\d+$/.test(v) ? v + '반' : v) : ''; };
+const banLabel = v => { v = String(v ?? '').trim(); return v ? (/^\d+(-\d+)?$/.test(v) ? v + '반' : v) : ''; };   // 2 → 2반, 1-1 → 1-1반
 const nowStr = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 
 const SAMPLE = [
@@ -1492,14 +1492,17 @@ function gradeField(level, id = 'fGrade') {
 // 반: 드롭다운 (학년이 없는 교직원·교장선생님은 숨김)
 const BAN_MAX = Math.max(1, Math.min(30, Number(CFG.BAN_MAX) || 5));
 function banField(level, id) {
+  if (level !== ANON && !(GRADES[level] || []).length && id !== 'fBan')   // 교직원·교장: 반을 글자로 (예: 1-1) — 관리자 화면에서만
+    return `<div class="field" id="${id}Wrap"><label for="${id}">반 <span class="opt">(선택 · 예: 1-1)</span></label><input id="${id}" maxlength="10" placeholder="예: 1-1" /></div>`;
   const hide = !(GRADES[level] || []).length;
   const opts = ['<option value="">선택 안 함</option>'].concat(Array.from({ length: BAN_MAX }, (_, i) => `<option value="${i + 1}">${i + 1}반</option>`)).join('');
   return `<div class="field" id="${id}Wrap"${hide ? ' style="display:none"' : ''}><label for="${id}">반</label><select id="${id}">${opts}</select></div>`;
 }
 function setBan(id, v) {   // 엑셀·AI가 읽은 반 값을 드롭다운에 맞추기
   const el = document.getElementById(id); if (!el) return;
-  v = String(v ?? '').replace(/[^0-9]/g, '');
-  if (v && ![...el.options].some(o => o.value === v)) el.insertAdjacentHTML('beforeend', `<option value="${v}">${v}반</option>`);
+  v = String(v ?? '').trim().replace(/\s*반$/, '');   // '1-1', '2' 그대로 유지 (숫자만 남기지 않음)
+  if (el.tagName === 'INPUT') { el.value = v; return; }
+  if (v && ![...el.options].some(o => o.value === v)) el.insertAdjacentHTML('beforeend', `<option value="${esc(v)}">${esc(v)}반</option>`);
   el.value = v;
 }
 function bindLevelGrade(lvId = 'fLevel', gId = 'fGrade') {
