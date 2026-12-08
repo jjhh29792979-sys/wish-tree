@@ -175,8 +175,8 @@
   .ai-tab:hover { background: linear-gradient(180deg, #6d4b29, #46301a); }
   .ai-panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100vw); z-index: 31; display: flex; flex-direction: column;
     background: linear-gradient(170deg, #1e1510, #120c08); border-left: 1px solid rgba(233,201,143,.4); box-shadow: -20px 0 50px rgba(0,0,0,.6);
-    transform: translateX(105%); transition: transform .35s cubic-bezier(.2,.9,.3,1); color: #f8ecd6; }
-  .ai-panel.open { transform: none; }
+    transform: translateX(105%); visibility: hidden; transition: transform .35s cubic-bezier(.2,.9,.3,1), visibility 0s linear .35s; color: #f8ecd6; }
+  .ai-panel.open { transform: none; visibility: visible; transition-delay: 0s; }
   body.ai-open #writeModal { padding-right: min(436px, 100vw); }
   .ai-head { display: flex; align-items: center; gap: 10px; padding: 16px 16px 12px; border-bottom: 1px solid rgba(233,201,143,.2); }
   .ai-head b { font-size: 18px; } .ai-head small { display: block; color: #c9b08a; font-size: 12px; font-weight: 400; }
@@ -201,6 +201,10 @@
   .ai-input button { flex: none; width: 64px; border: none; border-radius: 10px; background: #e9c98f; color: #2a1a0c; font: 800 15px inherit; cursor: pointer; }
   .ai-input button:disabled { opacity: .5; cursor: default; }
   .ai-note { padding: 0 14px 10px; font-size: 11.5px; color: #a8916e; }
+  @media (max-width: 760px) {
+    .ai-tab { writing-mode: horizontal-tb; top: auto; bottom: 16px; right: 16px; transform: none; border-radius: 999px; border-right: 1px solid rgba(233,201,143,.6); padding: 11px 16px; font-size: 14px; letter-spacing: 0; box-shadow: 0 6px 20px rgba(0,0,0,.55); }
+  }
+  @media (max-width: 480px) { .panel-head h2 { font-size: 19px; word-break: keep-all; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
   @media (max-width: 760px) { .ai-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; } .ai-chips button { flex: none; } body.ai-open #writeModal { padding-right: 16px; } .ai-tab { padding: 12px 8px; font-size: 13px; } }
   .wbody { padding: 22px 24px 26px; overflow-y: auto; }
   .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
@@ -580,9 +584,41 @@ function fitCamera() {
   const pol = Math.acos((camera.position.y - controls.target.y) / camera.position.distanceTo(controls.target));
   controls.minPolarAngle = controls.maxPolarAngle = pol;
   HOME_T.copy(controls.target);   // 휠로 멀어질 때 돌아갈 중심
+  HOME_D = dist;
   controls.update();
 }
+let HOME_D = 16;
 fitCamera();
+
+// ---------- 확대한 상태에서 위아래(·좌우)로 끌어서 이동 ----------
+// 한 손가락/마우스로 위아래로 끌면 카메라가 트리를 따라 위아래로 움직임 (좌우로 끌면 지금처럼 회전)
+// 많이 확대할수록 멀리 움직일 수 있고, 다시 축소하면 자연스럽게 가운데로 돌아옴
+const VP = { ptrs: new Map(), vel: 0, lastT: 0 };
+function vRange() {   // 지금 확대 정도에서 움직일 수 있는 범위 (0 = 처음 화면, 1 = 최대 확대)
+  const d = camera.position.distanceTo(controls.target);
+  return THREE.MathUtils.clamp((HOME_D - d) / Math.max(0.001, HOME_D - controls.minDistance), 0, 1);
+}
+function vShift(dy) { controls.target.y += dy; camera.position.y += dy; }
+function vClamp() {
+  const f = vRange();
+  const lo = Math.max(0.6, HOME_T.y - f * 3.8), hi = Math.min(7.4, HOME_T.y + f * 3.4);
+  const ty = THREE.MathUtils.clamp(controls.target.y, Math.min(lo, HOME_T.y), Math.max(hi, HOME_T.y));
+  if (ty !== controls.target.y) { vShift(ty - controls.target.y); VP.vel = 0; }
+  const span = f * 3.5;   // 손가락 확대(핀치)로 옆으로 치우친 중심도 축소하면 가운데로
+  ['x', 'z'].forEach(k => { const v = THREE.MathUtils.clamp(controls.target[k], HOME_T[k] - span, HOME_T[k] + span); if (v !== controls.target[k]) { camera.position[k] += v - controls.target[k]; controls.target[k] = v; } });
+}
+renderer.domElement.addEventListener('pointerdown', e => { VP.ptrs.set(e.pointerId, e.clientY); VP.vel = 0; VP.lastT = performance.now(); });
+renderer.domElement.addEventListener('pointermove', e => {
+  if (!VP.ptrs.has(e.pointerId)) return;
+  const last = VP.ptrs.get(e.pointerId); VP.ptrs.set(e.pointerId, e.clientY);
+  if (VP.ptrs.size !== 1 || FLY.active || zoomed || vRange() <= 0.02) return;   // 두 손가락(핀치) 중이거나 처음 화면이면 위아래 이동 없음
+  const d = camera.position.distanceTo(controls.target);
+  const k = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / Math.max(1, renderer.domElement.clientHeight);
+  const dy = (e.clientY - last) * k, now = performance.now();
+  vShift(dy); vClamp();
+  VP.vel = dy / Math.max(8, now - VP.lastT) * 0.6 + VP.vel * 0.4; VP.lastT = now;   // 손을 떼면 살짝 미끄러지게
+});
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => renderer.domElement.addEventListener(t, e => { VP.ptrs.delete(e.pointerId); if (performance.now() - VP.lastT > 80) VP.vel = 0; }));
 
 // ---------- 빛: 트리 자체가 광원인 어두운 방 ----------
 scene.add(new THREE.HemisphereLight(0x3a4a66, 0x1a0f08, 0.22));
@@ -2178,7 +2214,9 @@ function animate() {
       camera.position.copy(controls.target).add(off.setLength(nd));
       if (Math.abs(WZ.target - nd) < 0.005) WZ.target = null;
     }
+    if (!VP.ptrs.size && Math.abs(VP.vel) > 0.00005) { vShift(VP.vel * 16); VP.vel *= 0.9; }   // 관성
     controls.update();
+    vClamp();
   }
   updateEggs(dt);
   composer.render();
